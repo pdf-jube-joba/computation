@@ -9,9 +9,9 @@ info_url_prefix = "/.info"
 [[plugin]]
 name = "build-wasm"
 runner = "command"
-command = ["node", "./build.mjs"]
+command = ["sh", "-c", "node ./scripts/build.mjs --target=component && node ./scripts/build.mjs --target=web"]
 allow = ["me"]
-source = "build/assets/"
+source = "target/web/"
 
 [[plugin]]
 name = "md-preview"
@@ -30,7 +30,7 @@ paths = [
   ".agents",
   "_wfs",
   "_build",
-  "build.mjs",
+  "scripts",
   "build/components",
   ".gitmodules",
 ]

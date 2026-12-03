@@ -7,11 +7,11 @@ MoonBit、Node.js、wit-bindgen-cli **0.63.0**、wasm-tools が必要。
 計算モデルやコンパイラは wasm component にコンパイルされて、その規約は `computation.wit` にある。
 
 ## ビルド
-`build.mjs` を使ってビルドしたり一覧をのぞいたりできる。
+Use `scripts/build.mjs` to build components or inspect the available entries.
 ソースコードを AI が見れば使い方は分かると思うので、解説は書かない。
 （ **書かない** と明示しないと AI が勝手に書いちゃう。）
 
-出力は `wasm_bundle/<名前>.wasm`。`--out-dir PATH` で出力先を変えられる。
+Component output: `target/component/<name>.wasm`. Web output: `target/web/`. Use `--out-dir PATH` to override the selected target's output directory.
 
 ## wasm component
 1インスタンスが1マシンとする。
