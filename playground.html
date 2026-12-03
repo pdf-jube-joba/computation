@@ -277,10 +277,11 @@ async function loadSelected() {
   if (!entry) { loading = false; updateControls(); return; }
   report(`Loading ${entry.name}…`);
   try {
-    const moduleUrl = new URL(`${entry.name}.js`, bundleUrl);
+    const moduleUrl = new URL(`${entry.kind}.js`, bundleUrl);
     moduleUrl.searchParams.set('reload', Date.now());
     const bindings = await import(moduleUrl.href);
-    const api = await bindings.instantiate(async filename => {
+    const api = await bindings.instantiate(async () => {
+      const filename = `${entry.name}.core.wasm`;
       const response = await fetch(new URL(filename, bundleUrl), {cache: 'no-store'});
       if (!response.ok) throw new Error(`${filename}: HTTP ${response.status}`);
       return WebAssembly.compile(await response.arrayBuffer());

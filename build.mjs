@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import {existsSync} from 'node:fs';
-import {copyFile, mkdir, readFile, writeFile} from 'node:fs/promises';
+import {copyFile, mkdir, mkdtemp, readFile, readdir, rm, writeFile} from 'node:fs/promises';
 import {spawnSync} from 'node:child_process';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -22,7 +22,15 @@ async function main() {
 
   await mkdir(outputDir, {recursive: true});
   checkTools();
-  for (const entry of selected) await buildComponent(entry, outputDir);
+  const sharedBindings = new Map();
+  for (const kind of new Set(selected.map(entry => entry.kind))) {
+    const sharedFile = path.join(outputDir, `${kind}.js`);
+    // Partial builds must remain compatible with components already using this file.
+    if (entries.some(entry => entry.kind === kind && !selected.includes(entry)) && existsSync(sharedFile)) {
+      sharedBindings.set(kind, await readFile(sharedFile, 'utf8'));
+    }
+  }
+  for (const entry of selected) await buildComponent(entry, outputDir, sharedBindings);
   await writeManifest(entries, outputDir);
 }
 
@@ -64,7 +72,7 @@ function checkTools() {
   run('jco', ['--version'], {capture: true});
 }
 
-async function buildComponent(entry, outputDir) {
+async function buildComponent(entry, outputDir, sharedBindings) {
   const packagePath = `build/components/${entry.name}`;
   const componentDir = path.join(root, packagePath);
   await generateBindings(entry, packagePath, componentDir);
@@ -78,11 +86,37 @@ async function buildComponent(entry, outputDir) {
   ]);
   run('wasm-tools', ['component', 'new', embeddedWasm, '--output', componentWasm]);
   run('wasm-tools', ['validate', componentWasm]);
-  run('jco', [
-    'transpile', componentWasm, '--out-dir', outputDir, '--name', entry.name,
-    '--instantiation', 'async', '--no-typescript',
-  ], {capture: true});
+  await transpileComponent(entry, componentWasm, componentDir, outputDir, sharedBindings);
   console.log(`Built ${entry.name}: ${componentWasm}`);
+}
+
+async function transpileComponent(entry, componentWasm, componentDir, outputDir, sharedBindings) {
+  const browserDir = await mkdtemp(path.join(componentDir, 'browser-'));
+  try {
+    run('jco', [
+      'transpile', componentWasm, '--out-dir', browserDir, '--name', entry.kind,
+      '--instantiation', 'async', '--no-typescript', '--base64-cutoff', '0',
+    ], {capture: true});
+    const coreFile = `${entry.kind}.core.wasm`;
+    const coreFiles = (await readdir(browserDir)).filter(file => file.endsWith('.wasm'));
+    if (coreFiles.length !== 1 || coreFiles[0] !== coreFile) {
+      throw new Error(`Expected one core Wasm module for ${entry.name}, found: ${coreFiles.join(', ')}`);
+    }
+
+    const bindings = await readFile(path.join(browserDir, `${entry.kind}.js`), 'utf8');
+    const shared = sharedBindings.get(entry.kind);
+    if (shared !== undefined && shared !== bindings) {
+      throw new Error(`Cannot share ${entry.kind}.js for ${entry.name}: generated bindings differ. If the toolchain changed, rebuild all components of this kind together.`);
+    }
+    if (shared === undefined) {
+      await writeFile(path.join(outputDir, `${entry.kind}.js`), bindings);
+      sharedBindings.set(entry.kind, bindings);
+    }
+    await copyFile(path.join(browserDir, coreFile), path.join(outputDir, `${entry.name}.core.wasm`));
+    await rm(path.join(outputDir, `${entry.name}.js`), {force: true});
+  } finally {
+    await rm(browserDir, {recursive: true, force: true});
+  }
 }
 
 async function generateBindings(entry, packagePath, componentDir) {
