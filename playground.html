@@ -310,7 +310,7 @@ async function refresh() {
   report('Loading components…');
   try {
     const response = await fetch(new URL('components.json', bundleUrl), {cache: 'no-store'});
-    if (!response.ok) throw new Error(`Cannot load target/web/components.json (HTTP ${response.status}). Run node scripts/build.mjs --target=component, then node scripts/build.mjs --target=web.`);
+    if (!response.ok) throw new Error(`Cannot load target/web/components.json (HTTP ${response.status}). Run bash scripts/build-components.sh, then node scripts/build.mjs --target=web.`);
     entries = await response.json();
     const preferred = ui.component.value || new URL(location.href).searchParams.get('component');
     ui.component.replaceChildren();
@@ -328,7 +328,7 @@ async function refresh() {
     if (!entries.length) {
       ui.modelPanel.hidden = true;
       ui.compilerPanel.hidden = true;
-      report('No built Web components. Run node scripts/build.mjs --target=component, then node scripts/build.mjs --target=web.');
+      report('No built Web components. Run bash scripts/build-components.sh, then node scripts/build.mjs --target=web.');
       return;
     }
     ui.component.value = entries.some(entry => entry.name === preferred) ? preferred : entries[0].name;

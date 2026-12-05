@@ -3,11 +3,11 @@
 
 ## 実装について
 Moonbit で書いてる。
-MoonBit、Node.js、wit-bindgen-cli **0.63.0**、wasm-tools が必要。
+Component builds require Bash, jq, MoonBit, wit-bindgen-cli **0.63.0**, and wasm-tools. Web builds also use Node.js and jco.
 計算モデルやコンパイラは wasm component にコンパイルされて、その規約は `computation.wit` にある。
 
 ## ビルド
-Use `scripts/build.mjs` to build components or inspect the available entries.
+Use `bash scripts/build-components.sh` to build Components, or pass `--list` to see the available entries. Build Web assets with `node scripts/build.mjs --target=web`.
 ソースコードを AI が見れば使い方は分かると思うので、解説は書かない。
 （ **書かない** と明示しないと AI が勝手に書いちゃう。）
 

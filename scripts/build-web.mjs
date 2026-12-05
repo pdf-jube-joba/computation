@@ -6,7 +6,7 @@ import {run} from './build-common.mjs';
 export async function buildWeb(entries, selected, componentDir, outputDir) {
   for (const entry of selected) {
     const file = path.join(componentDir, `${entry.name}.wasm`);
-    if (!existsSync(file)) throw new Error(`Missing component: ${file}. Build it with node scripts/build.mjs --target=component first.`);
+    if (!existsSync(file)) throw new Error(`Missing component: ${file}. Build it with bash scripts/build-components.sh first.`);
   }
   run('jco', ['--version'], {capture: true});
   await mkdir(outputDir, {recursive: true});

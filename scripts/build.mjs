@@ -2,19 +2,22 @@
 import {existsSync} from 'node:fs';
 import {readFile, writeFile} from 'node:fs/promises';
 import path from 'node:path';
-import {root, scriptsDir} from './build-common.mjs';
-import {buildComponents} from './build-component.mjs';
+import {root, scriptsDir, run} from './build-common.mjs';
 import {buildWeb} from './build-web.mjs';
 
-const componentHeader = Buffer.from([0, 97, 115, 109, 13, 0, 1, 0]);
 const coreHeader = Buffer.from([0, 97, 115, 109, 1, 0, 0, 0]);
 const defaultComponentDir = path.join(root, 'target/component');
 
 async function main() {
   const {target, names, outputDir, componentDir, list} = parseArguments(process.argv.slice(2));
-  const manifestFile = path.join(target === 'component' ? scriptsDir : componentDir, 'components.json');
-  if (target === 'web' && !existsSync(manifestFile)) {
-    throw new Error(`No component manifest at ${manifestFile}. Run node scripts/build.mjs --target=component first, or select its output with --component-dir PATH.`);
+  if (target === 'component') {
+    run('bash', [path.join(scriptsDir, 'build-components.sh'), '--out-dir', outputDir,
+      ...names.flatMap(name => ['--model', name]), ...(list ? ['--list'] : [])]);
+    return;
+  }
+  const manifestFile = path.join(componentDir, 'components.json');
+  if (!existsSync(manifestFile)) {
+    throw new Error(`No component manifest at ${manifestFile}. Run bash scripts/build-components.sh first, or select its output with --component-dir PATH.`);
   }
   const entries = JSON.parse(await readFile(manifestFile, 'utf8'));
   const selected = selectComponents(entries, names);
@@ -24,12 +27,8 @@ async function main() {
     return;
   }
 
-  if (target === 'component') {
-    await buildComponents(selected, outputDir);
-  } else {
-    await buildWeb(entries, selected, componentDir, outputDir);
-  }
-  await writeManifest(entries, outputDir, target);
+  await buildWeb(entries, selected, componentDir, outputDir);
+  await writeManifest(entries, outputDir);
 }
 
 function parseArguments(args) {
@@ -81,17 +80,15 @@ function selectComponents(entries, names) {
   });
 }
 
-async function writeManifest(entries, outputDir, target) {
+async function writeManifest(entries, outputDir) {
   // A partial build must not hide components already built into this directory.
   const manifest = [];
-  const extension = target === 'component' ? '.wasm' : '.core.wasm';
-  const header = target === 'component' ? componentHeader : coreHeader;
   for (const entry of entries) {
-    const file = path.join(outputDir, `${entry.name}${extension}`);
+    const file = path.join(outputDir, `${entry.name}.core.wasm`);
     if (!existsSync(file)) continue;
-    if (target === 'web' && !existsSync(path.join(outputDir, `${entry.kind}.js`))) continue;
+    if (!existsSync(path.join(outputDir, `${entry.kind}.js`))) continue;
     const bytes = await readFile(file);
-    if (bytes.subarray(0, header.length).equals(header)) manifest.push(entry);
+    if (bytes.subarray(0, coreHeader.length).equals(coreHeader)) manifest.push(entry);
   }
   await writeFile(path.join(outputDir, 'components.json'), JSON.stringify(manifest, null, 2) + '\n');
 }
