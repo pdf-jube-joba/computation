@@ -8,7 +8,19 @@ import {
 }
 
 // Values
+pub fn aexp_text(Aexp) -> String
+
+pub fn bexp_text(Bexp) -> String
+
+pub fn eval_aexp(Aexp, Array[(String, @utils.Nat)]) -> @utils.Nat
+
+pub fn eval_bexp(Bexp, Array[(String, @utils.Nat)]) -> Bool
+
 pub fn model() -> @definition.Model[Stmt, Environment, Unit, Unit, Environment, State]
+
+pub fn parse_aexp(@utils.Parser) -> Aexp raise @utils.Fault
+
+pub fn parse_bexp(@utils.Parser) -> Bexp raise @utils.Fault
 
 pub fn parse_code(String) -> Stmt raise @utils.Fault
 

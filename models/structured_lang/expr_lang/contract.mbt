@@ -20,7 +20,7 @@ pub impl @definition.Text for Environment with fn parse(text) {
     if !line.trim().is_empty() {
       let parts = line.split("=").collect()
       @utils.require(parts.length() == 2, "Invalid env line")
-      env = set(
+      env = @utils.env_set(
         env,
         @utils.identifier(parts[0].trim().to_owned()),
         @utils.nat(parts[1].to_owned()),

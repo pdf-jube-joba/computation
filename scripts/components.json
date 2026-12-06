@@ -10,6 +10,11 @@
     "package": "models/goto_lang"
   },
   {
+    "name": "goto_expr_lang",
+    "kind": "model",
+    "package": "models/goto_expr_lang"
+  },
+  {
     "name": "brainfuck",
     "kind": "model",
     "package": "models/others/brainfuck"

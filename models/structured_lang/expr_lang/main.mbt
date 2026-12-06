@@ -33,7 +33,7 @@ struct State {
 fn atom(p : @utils.Parser) -> Aexp raise @utils.Fault {
   if p.peek() == @utils.Symbol('(') {
     let g = p.group('(')
-    let a = aexp(g)
+    let a = parse_aexp(g)
     g.finish()
     a
   } else {
@@ -45,13 +45,13 @@ fn atom(p : @utils.Parser) -> Aexp raise @utils.Fault {
 }
 
 ///|
-fn aexp(p : @utils.Parser) -> Aexp raise @utils.Fault {
+pub fn parse_aexp(p : @utils.Parser) -> Aexp raise @utils.Fault {
   if p.eat_keyword("if") {
-    let c = bexp(p)
+    let c = parse_bexp(p)
     p.expect_keyword("then")
-    let a = aexp(p)
+    let a = parse_aexp(p)
     p.expect_keyword("else")
-    Conditional(c, a, aexp(p))
+    Conditional(c, a, parse_aexp(p))
   } else {
     let mut a = atom(p)
     while p.peek() == @utils.Symbol('+') || p.peek() == @utils.Symbol('-') {
@@ -74,25 +74,25 @@ fn boperand(p : @utils.Parser) -> Bexp raise @utils.Fault {
     let saved = p.position()
     try {
       let g = p.group('(')
-      let c = bexp(g)
+      let c = parse_bexp(g)
       g.finish()
       return c
     } catch {
       _ => p.rewind(saved)
     }
   }
-  let a = aexp(p)
+  let a = parse_aexp(p)
   let op = match p.bump() {
     @utils.Symbol('<') => "<"
     @utils.Symbol('=') => "="
     @utils.Symbol('>') => ">"
     _ => p.error("Expected comparison")
   }
-  Rel(a, op, aexp(p))
+  Rel(a, op, parse_aexp(p))
 }
 
 ///|
-fn bexp(p : @utils.Parser) -> Bexp raise @utils.Fault {
+pub fn parse_bexp(p : @utils.Parser) -> Bexp raise @utils.Fault {
   let mut b = boperand(p)
   while p.eat_text("||") {
     b = Or(b, boperand(p))
@@ -105,10 +105,10 @@ fn single(p : @utils.Parser) -> Stmt raise @utils.Fault {
   if p.eat_keyword("Nop") {
     Nop
   } else if p.eat_keyword("if") {
-    let c = bexp(p)
+    let c = parse_bexp(p)
     If(c, single(p))
   } else if p.eat_keyword("while") {
-    let c = bexp(p)
+    let c = parse_bexp(p)
     let g = p.group('[')
     let b = statement(g)
     g.finish()
@@ -121,7 +121,7 @@ fn single(p : @utils.Parser) -> Stmt raise @utils.Fault {
   } else {
     let name = p.ident()
     p.expect_text(":=")
-    Assign(name, aexp(p))
+    Assign(name, parse_aexp(p))
   }
 }
 
@@ -145,47 +145,35 @@ fn lookup(env : Array[(String, @utils.Nat)], name : String) -> @utils.Nat {
 }
 
 ///|
-fn set(
-  env : Array[(String, @utils.Nat)],
-  name : String,
-  value : @utils.Nat,
-) -> Array[(String, @utils.Nat)] {
-  let result = env.map(pair => if pair.0 == name { (name, value) } else { pair })
-  if !env.any(pair => pair.0 == name) {
-    result.push((name, value))
-  }
-  result
-}
-
-///|
-fn eval_a(a : Aexp, env : Array[(String, @utils.Nat)]) -> @utils.Nat {
+pub fn eval_aexp(a : Aexp, env : Array[(String, @utils.Nat)]) -> @utils.Nat {
   match a {
     Var(v) => lookup(env, v)
     Num(n) => n
     Bin(a, add, b) =>
       if add {
-        eval_a(a, env) + eval_a(b, env)
+        eval_aexp(a, env) + eval_aexp(b, env)
       } else {
-        @utils.sub(eval_a(a, env), eval_a(b, env))
+        @utils.sub(eval_aexp(a, env), eval_aexp(b, env))
       }
-    Conditional(c, a, b) => eval_a(if eval_b(c, env) { a } else { b }, env)
+    Conditional(c, a, b) =>
+      eval_aexp(if eval_bexp(c, env) { a } else { b }, env)
   }
 }
 
 ///|
-fn eval_b(b : Bexp, env : Array[(String, @utils.Nat)]) -> Bool {
+pub fn eval_bexp(b : Bexp, env : Array[(String, @utils.Nat)]) -> Bool {
   match b {
     Rel(a, op, b) => {
-      let a = eval_a(a, env)
-      let b = eval_a(b, env)
+      let a = eval_aexp(a, env)
+      let b = eval_aexp(b, env)
       match op {
         "<" => a < b
         ">" => a > b
         _ => a == b
       }
     }
-    Or(a, b) => eval_b(a, env) || eval_b(b, env)
-    Not(b) => !eval_b(b, env)
+    Or(a, b) => eval_bexp(a, env) || eval_bexp(b, env)
+    Not(b) => !eval_bexp(b, env)
   }
 }
 
@@ -196,13 +184,13 @@ fn small_step(
 ) -> (Stmt, Array[(String, @utils.Nat)]) {
   match s {
     Nop => (Nop, env)
-    Assign(v, a) => (Nop, set(env, v, eval_a(a, env)))
+    Assign(v, a) => (Nop, @utils.env_set(env, v, eval_aexp(a, env)))
     Seq(Nop, b) => (b, env)
     Seq(a, b) => {
       let (a, env) = small_step(a, env)
       (Seq(a, b), env)
     }
-    If(c, b) => (if eval_b(c, env) { b } else { Nop }, env)
+    If(c, b) => (if eval_bexp(c, env) { b } else { Nop }, env)
     While(c, b) => (If(c, Seq(b, s)), env)
   }
 }
@@ -357,23 +345,40 @@ fn decode(j : Json) -> State raise @utils.Fault {
 }
 
 ///|
-fn at(a : Aexp) -> String {
+pub fn aexp_text(a : Aexp) -> String {
   match a {
     Var(v) => v
     Num(n) => n.to_string()
-    Bin(a, add, b) =>
-      "(" + at(a) + (if add { " + " } else { " - " }) + at(b) + ")"
+    Bin(a, add, b) => {
+      fn operand_text(operand) {
+        let text = aexp_text(operand)
+        match operand {
+          Conditional(_, _, _) => "(" + text + ")"
+          _ => text
+        }
+      }
+      "(" +
+      operand_text(a) +
+      (if add { " + " } else { " - " }) +
+      operand_text(b) +
+      ")"
+    }
     Conditional(c, a, b) =>
-      "\\if " + bt(c) + " \\then " + at(a) + " \\else " + at(b)
+      "\\if " +
+      bexp_text(c) +
+      " \\then " +
+      aexp_text(a) +
+      " \\else " +
+      aexp_text(b)
   }
 }
 
 ///|
-fn bt(b : Bexp) -> String {
+pub fn bexp_text(b : Bexp) -> String {
   match b {
-    Rel(a, op, b) => "(" + at(a) + " " + op + " " + at(b) + ")"
-    Or(a, b) => "(" + bt(a) + " || " + bt(b) + ")"
-    Not(b) => "!" + bt(b)
+    Rel(a, op, b) => "(" + aexp_text(a) + " " + op + " " + aexp_text(b) + ")"
+    Or(a, b) => "(" + bexp_text(a) + " || " + bexp_text(b) + ")"
+    Not(b) => "!" + bexp_text(b)
   }
 }
 
@@ -381,10 +386,10 @@ fn bt(b : Bexp) -> String {
 fn st(s : Stmt) -> String {
   match s {
     Nop => "\\Nop"
-    Assign(v, a) => v + " := " + at(a)
+    Assign(v, a) => v + " := " + aexp_text(a)
     Seq(a, b) => st(a) + " ; " + st(b)
-    If(c, b) => "\\if " + bt(c) + " " + st(b)
-    While(c, b) => "\\while " + bt(c) + " [ " + st(b) + " ]"
+    If(c, b) => "\\if " + bexp_text(c) + " " + st(b)
+    While(c, b) => "\\while " + bexp_text(c) + " [ " + st(b) + " ]"
   }
 }
 
