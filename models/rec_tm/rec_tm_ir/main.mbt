@@ -314,22 +314,23 @@ fn normalized_pc(f : Frame) -> (Int32, Int32) {
 }
 
 ///|
-fn returning(s : State) -> @definition.Transition[State, Routput, Foutput] {
+fn returning(s : State) -> @definition.Transition[State, Foutput] {
   if s.stack.is_empty() {
     @definition.Halt(@s.Tape::{ value: s.tape, })
   } else {
-    @definition.Continue(
-      { ..s, frame: s.stack[0], stack: s.stack[1:].to_owned(), },
-      (),
-    )
+    @definition.Continue({
+      ..s,
+      frame: s.stack[0],
+      stack: s.stack[1:].to_owned(),
+    })
   }
 }
 
 ///|
 fn step(
   s : State,
-  _input : Rinput,
-) -> @definition.Transition[State, Routput, Foutput] raise @utils.Fault {
+  _input : @utils.Nat,
+) -> @definition.Transition[State, Foutput] raise @utils.Fault {
   let (b, i) = normalized_pc(s.frame)
   if b >= s.frame.blocks.length() {
     return returning(s)
@@ -368,7 +369,7 @@ fn step(
     }
     _ => next
   }
-  @definition.Continue(next, ())
+  @definition.Continue(next)
 }
 
 ///|
@@ -538,14 +539,7 @@ fn render(s : State) -> Array[@definition.Block] {
 }
 
 ///|
-pub fn model() -> @definition.Model[
-  Code,
-  Ainput,
-  Rinput,
-  Routput,
-  Foutput,
-  State,
-] {
+pub fn model() -> @definition.Model[Code, Ainput, Foutput, State] {
   @definition.Model(make=(code, input) => make(code, input), step=(state, input) => {
     step(state, input)
   })

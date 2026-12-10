@@ -42,8 +42,8 @@ fn bytes_text(values : Array[Int32]) -> String {
 ///|
 fn step(
   s : State,
-  _input : Rinput,
-) -> @definition.Transition[State, Routput, Foutput] raise @utils.Fault {
+  _input : @utils.Nat,
+) -> @definition.Transition[State, Foutput] raise @utils.Fault {
   @utils.require(
     s.pc >= 0 && s.pc <= s.code.instructions.length(),
     "Invalid instruction pointer",
@@ -68,10 +68,7 @@ fn step(
     "." => {
       let output = [s.tape.head]
       output.append(s.output_rev)
-      return @definition.Continue(
-        { ..next, output_rev: output, },
-        Wrote(s.tape.head.to_byte()),
-      )
+      return @definition.Continue({ ..next, output_rev: output, })
     }
     "," =>
       if s.input.is_empty() {
@@ -97,7 +94,7 @@ fn step(
       }
     _ => @utils.error("Invalid instruction")
   }
-  @definition.Continue(state, Silent)
+  @definition.Continue(state)
 }
 
 ///|
@@ -146,14 +143,7 @@ fn render(s : State) -> Array[@definition.Block] {
 }
 
 ///|
-pub fn model() -> @definition.Model[
-  Code,
-  Ainput,
-  Rinput,
-  Routput,
-  Foutput,
-  State,
-] {
+pub fn model() -> @definition.Model[Code, Ainput, Foutput, State] {
   @definition.Model(make=(code, input) => make(code, input), step=(state, input) => {
     step(state, input)
   })

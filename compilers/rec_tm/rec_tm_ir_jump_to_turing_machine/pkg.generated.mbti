@@ -10,7 +10,7 @@ import {
 // Values
 pub fn compile(@rec_tm_ir_jump.Code) -> @computation/models/models/turing_machine/shared.Definition raise @utils.Fault
 
-pub fn compiler() -> @definition.Compiler[@rec_tm_ir_jump.Code, @computation/models/models/rec_tm/shared.Tape, Unit, Unit, @computation/models/models/rec_tm/shared.Tape, @computation/models/models/turing_machine/shared.Definition, @computation/models/models/turing_machine/shared.Tape, Unit, Unit, @computation/models/models/turing_machine/shared.Tape]
+pub fn compiler() -> @definition.Compiler[@rec_tm_ir_jump.Code, @computation/models/models/rec_tm/shared.Tape, @computation/models/models/rec_tm/shared.Tape, @computation/models/models/turing_machine/shared.Definition, @computation/models/models/turing_machine/shared.Tape, @computation/models/models/turing_machine/shared.Tape]
 
 // Errors
 

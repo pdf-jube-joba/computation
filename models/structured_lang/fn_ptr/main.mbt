@@ -228,37 +228,34 @@ fn final_output(report : Final) -> String {
 ///|
 fn step(
   s : State,
-  _input : Rinput,
-) -> @definition.Transition[State, Routput, Foutput] raise @utils.Fault {
+  _input : @utils.Nat,
+) -> @definition.Transition[State, Foutput] raise @utils.Fault {
   match s.current_stmt {
     None => {
       @utils.require(
         !s.inner_k.is_empty(),
         "control reached end of function body without return",
       )
-      @definition.Continue(
-        {
-          ..s,
-          current_stmt: Some(s.inner_k[0]),
-          inner_k: s.inner_k[1:].to_owned(),
-        },
-        (),
-      )
+      @definition.Continue({
+        ..s,
+        current_stmt: Some(s.inner_k[0]),
+        inner_k: s.inner_k[1:].to_owned(),
+      })
     }
     Some(Assign(p, v)) => {
       let loc = eval_place(s, p)
       let value = eval_value(s, v)
-      @definition.Continue(
-        { ..store_assign(s, loc, value), current_stmt: None, },
-        (),
-      )
+      @definition.Continue({
+        ..store_assign(s, loc, value),
+        current_stmt: None,
+      })
     }
     Some(Ifz(c, a, b)) => {
       let selected = match eval_value(s, c) {
         Num(n) => if n == 0L { a } else { b }
         v => @utils.error("ifz expects a number, found " + value_text(v))
       }
-      @definition.Continue({ ..s, current_stmt: Some(selected), }, ())
+      @definition.Continue({ ..s, current_stmt: Some(selected), })
     }
     Some(Call(name, args)) => {
       let values = args.map(v => eval_value(s, v))
@@ -270,26 +267,19 @@ fn step(
       @utils.require(!f.body.is_empty(), "function body must not be empty")
       @utils.require(s.next_frame_id < 2147483647, "Frame ID exhausted")
       let (env, values) = bindings(s.next_frame_id, f.params, values)
-      @definition.Continue(
-        {
-          ..s,
-          current_function: name,
-          current_stmt: Some(f.body[0]),
-          env,
-          store: [{ frame_id: s.next_frame_id, values, }] + s.store,
-          inner_k: f.body[1:].to_owned(),
-          fn_k: [
-            {
-              env: s.env,
-              inner_k: s.inner_k,
-              function_name: s.current_function,
-            },
-          ] +
-          s.fn_k,
-          next_frame_id: s.next_frame_id + 1,
-        },
-        (),
-      )
+      @definition.Continue({
+        ..s,
+        current_function: name,
+        current_stmt: Some(f.body[0]),
+        env,
+        store: [{ frame_id: s.next_frame_id, values, }] + s.store,
+        inner_k: f.body[1:].to_owned(),
+        fn_k: [
+          { env: s.env, inner_k: s.inner_k, function_name: s.current_function, },
+        ] +
+        s.fn_k,
+        next_frame_id: s.next_frame_id + 1,
+      })
     }
     Some(Return) => {
       @utils.require(!s.store.is_empty(), "return on empty store stack")
@@ -303,17 +293,14 @@ fn step(
         })
       } else {
         let f = s.fn_k[0]
-        @definition.Continue(
-          {
-            ..s,
-            current_function: f.function_name,
-            env: f.env,
-            inner_k: f.inner_k,
-            fn_k: s.fn_k[1:].to_owned(),
-            current_stmt: None,
-          },
-          (),
-        )
+        @definition.Continue({
+          ..s,
+          current_function: f.function_name,
+          env: f.env,
+          inner_k: f.inner_k,
+          fn_k: s.fn_k[1:].to_owned(),
+          current_stmt: None,
+        })
       }
     }
   }
@@ -374,14 +361,7 @@ fn render(s : State) -> Array[@definition.Block] {
 }
 
 ///|
-pub fn model() -> @definition.Model[
-  Code,
-  Ainput,
-  Rinput,
-  Routput,
-  Foutput,
-  State,
-] {
+pub fn model() -> @definition.Model[Code, Ainput, Foutput, State] {
   @definition.Model(make=(code, input) => make(code, input), step=(state, input) => {
     step(state, input)
   })

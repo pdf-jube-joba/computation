@@ -11,12 +11,10 @@ pub struct Session {
 pub fn[
   C : @definition.Text,
   A : @definition.Text,
-  RI : @definition.Text,
-  RO : @definition.Text,
   FO : @definition.Text,
   S : @definition.Snapshot + @definition.Render,
 ] session(
-  model : @definition.Model[C, A, RI, RO, FO, S],
+  model : @definition.Model[C, A, FO, S],
 ) -> Session {
   let state : Ref[S?] = { val: None, }
   fn current() -> S raise @utils.Fault {
@@ -34,12 +32,9 @@ pub fn[
       state.val = Some(value)
     },
     step: input => {
-      match (model.step)(current(), @definition.Text::parse(input)) {
-        @definition.Continue(next, output) => {
-          let response = @utils.object([
-            ("kind", @utils.jstr("continue")),
-            ("routput", @utils.jstr(@definition.Text::print(output))),
-          ]).stringify()
+      match (model.step)(current(), @utils.nat(input)) {
+        @definition.Continue(next) => {
+          let response = @utils.object([("kind", @utils.jstr("continue"))]).stringify()
           state.val = Some(next)
           response
         }
@@ -70,7 +65,6 @@ pub(all) struct CompilerSession {
   compile_code : (String) -> String raise @utils.Fault
   encode_ainput : (String) -> String raise @utils.Fault
   encode_rinput : (String) -> String raise @utils.Fault
-  decode_routput : (String) -> String raise @utils.Fault
   decode_foutput : (String) -> String raise @utils.Fault
 }
 
@@ -78,16 +72,12 @@ pub(all) struct CompilerSession {
 pub fn[
   SC : @definition.Text,
   SA : @definition.Text,
-  SRI : @definition.Text,
-  SRO : @definition.Text,
   SFO : @definition.Text,
   TC : @definition.Text,
   TA : @definition.Text,
-  TRI : @definition.Text,
-  TRO : @definition.Text,
   TFO : @definition.Text,
 ] compiler_session(
-  compiler : @definition.Compiler[SC, SA, SRI, SRO, SFO, TC, TA, TRI, TRO, TFO],
+  compiler : @definition.Compiler[SC, SA, SFO, TC, TA, TFO],
 ) -> CompilerSession {
   {
     compile_code: text => {
@@ -103,11 +93,6 @@ pub fn[
     encode_rinput: text => {
       @definition.Text::print(
         (compiler.encode_rinput)(@definition.Text::parse(text)),
-      )
-    },
-    decode_routput: text => {
-      @definition.Text::print(
-        (compiler.decode_routput)(@definition.Text::parse(text)),
       )
     },
     decode_foutput: text => {

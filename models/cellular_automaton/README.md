@@ -12,7 +12,7 @@
 入力は空にできず、行の途中に空白は入れない。出力は `0` / `1` に統一する。
 入力の外側は初期状態ではすべて 0。格子は無限に広がり、端の折り返しはない。
 
-RInput は空文字列。一段階で一世代進み、ROutput に次世代のセル列・盤面を返す。
+Each step advances one generation. Inspect the new row or grid in the snapshot or rendered state. Runtime input is ignored.
 静止・消滅・周期的なパターンでも自動停止しない。FOutput は使用しない。
 毎世代、保持する領域を各方向に一セルずつ広げるため、長時間の実行ではメモリ使用量が増える。
 描画は現在の世代の `■` / `□` の表。履歴は状態に蓄積しない。

@@ -7,9 +7,9 @@ import {
 }
 
 // Values
-pub fn[SC : @definition.Text, SA : @definition.Text, SRI : @definition.Text, SRO : @definition.Text, SFO : @definition.Text, TC : @definition.Text, TA : @definition.Text, TRI : @definition.Text, TRO : @definition.Text, TFO : @definition.Text] compiler_session(@definition.Compiler[SC, SA, SRI, SRO, SFO, TC, TA, TRI, TRO, TFO]) -> CompilerSession
+pub fn[SC : @definition.Text, SA : @definition.Text, SFO : @definition.Text, TC : @definition.Text, TA : @definition.Text, TFO : @definition.Text] compiler_session(@definition.Compiler[SC, SA, SFO, TC, TA, TFO]) -> CompilerSession
 
-pub fn[C : @definition.Text, A : @definition.Text, RI : @definition.Text, RO : @definition.Text, FO : @definition.Text, S : @definition.Snapshot + @definition.Render] session(@definition.Model[C, A, RI, RO, FO, S]) -> Session
+pub fn[C : @definition.Text, A : @definition.Text, FO : @definition.Text, S : @definition.Snapshot + @definition.Render] session(@definition.Model[C, A, FO, S]) -> Session
 
 // Errors
 
@@ -18,7 +18,6 @@ pub(all) struct CompilerSession {
   compile_code : (String) -> String raise @utils.Fault
   encode_ainput : (String) -> String raise @utils.Fault
   encode_rinput : (String) -> String raise @utils.Fault
-  decode_routput : (String) -> String raise @utils.Fault
   decode_foutput : (String) -> String raise @utils.Fault
 }
 

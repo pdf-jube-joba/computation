@@ -87,21 +87,13 @@ fn make(code : Circuit, _input : Unit) -> Circuit {
 ///|
 fn step(
   c : Circuit,
-  input : Rinput,
-) -> @definition.Transition[Circuit, Routput, Foutput] raise @utils.Fault {
-  let next = tick(c, input.values)
-  @definition.Continue(next, Signals::{ values: outputs(next), })
+  _input : @utils.Nat,
+) -> @definition.Transition[Circuit, Foutput] raise @utils.Fault {
+  @definition.Continue(tick(c, []))
 }
 
 ///|
-pub fn model() -> @definition.Model[
-  Code,
-  Ainput,
-  Rinput,
-  Routput,
-  Foutput,
-  Circuit,
-] {
+pub fn model() -> @definition.Model[Code, Ainput, Foutput, Circuit] {
   @definition.Model(make=(code, input) => make(code, input), step=(state, input) => {
     step(state, input)
   })

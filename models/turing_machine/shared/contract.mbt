@@ -25,12 +25,6 @@ pub type Code = Definition
 pub type Ainput = Tape
 
 ///|
-pub type Rinput = Unit
-
-///|
-pub type Routput = Unit
-
-///|
 pub type Foutput = Tape
 
 ///|

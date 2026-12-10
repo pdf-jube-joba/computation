@@ -21,7 +21,7 @@ pub fn decode_code(@json.Json) -> Code raise @utils.Fault
 
 pub fn find_function(Code, String) -> FunctionDef raise @utils.Fault
 
-pub fn model() -> @definition.Model[Code, @shared.Tape, Unit, Unit, @shared.Tape, State]
+pub fn model() -> @definition.Model[Code, @shared.Tape, @shared.Tape, State]
 
 pub fn parse_code(String) -> Code raise @utils.Fault
 
@@ -79,9 +79,5 @@ pub(all) enum Stmt {
 pub using @shared {type Tape as Ainput}
 
 pub using @shared {type Tape as Foutput}
-
-pub type Rinput = Unit
-
-pub type Routput = Unit
 
 // Traits

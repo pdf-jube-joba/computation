@@ -174,26 +174,15 @@ code:
 
 ## 直したいところについて
 現在の問題点
-1. `RInput` と `ROutput` で Signal を扱うのはおかしくて、 
-  他からのコンパイルの結果として何か（任意有限な自然数のような）ちゃんとした入力を扱うことができていない状態になっている。
-    - `AInput` と `FOutput` に対応するものとしての、 Const Gate と End Gate を考えて、これをコードに組み込むとか。
-    - input と output をつなぐ仕組み自体は必要になるので、ある意味では `RInput` と `ROutput` 自体は自然？ compose としてはいい考えかも。
-        - 例えば、外部からのクロックみたいなものも実装できる、から何？
-2. `usable` という関数が必要になるのは、ある論理回路でどんな名前が使えるのかがわからないから...これは不自然
+1. `usable` という関数が必要になるのは、ある論理回路でどんな名前が使えるのかがわからないから...これは不自然
     - ユーザー向けとしての回路・ピンの名前をつけつつ、内部では usize にした方が、使われている部分の出力があまり要らなくなる。
 
 ## 実装
 
-`main.mbt` がモデルの入口。`circuit.mbt` が回路の状態と同期的な遷移、
-`parser.mbt` がコードと信号の解析を担当する。
+`main.mbt` defines the model entry point. `circuit.mbt` defines circuit state and synchronous transitions. `parser.mbt` parses circuit code.
 
-Circuit timing is one transition per gate, including DLY. Missing inputs are
-false; the first signal for a pin wins; graph edges override external signals.
-Signal references distinguish external ports (`@main.I=\true`), local vertices
-(`A.IN=\true`), and iterator instance IDs (`$0.IN=\true`). This distinction
-allows a circuit and a vertex to have the same name. Iterator IDs are shared by
-input and output, and an empty iterator can be seeded through its external
-input or `$0`.
+Each step advances one tick and ignores runtime input. Each gate, including DLY, sees signals from the previous tick. Missing inputs are false. Render the state to inspect the output pins.
+Pin owners distinguish external ports, local vertices, and iterator instances. A circuit and a vertex can share a name. Iterator IDs are shared by input and output.
 
 Display names for instances are allocated separately from their numeric IDs;
 changing a display name does not change routing. External maps must point to existing vertices and ports, and snapshots

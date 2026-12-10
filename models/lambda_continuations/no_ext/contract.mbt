@@ -18,12 +18,6 @@ pub type Code = Term
 pub type Ainput = @pcf.Inputs
 
 ///|
-pub type Rinput = Unit
-
-///|
-pub type Routput = Unit
-
-///|
 pub type Foutput = Term
 
 ///|

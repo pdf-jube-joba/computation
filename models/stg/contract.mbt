@@ -14,12 +14,6 @@ pub impl @definition.Text for ResultValue with fn print(value) {
 }
 
 ///|
-pub type Rinput = Unit
-
-///|
-pub type Routput = Unit
-
-///|
 pub type Foutput = ResultValue
 
 ///|

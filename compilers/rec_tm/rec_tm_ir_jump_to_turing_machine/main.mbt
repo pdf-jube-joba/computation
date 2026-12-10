@@ -143,20 +143,15 @@ pub fn compile(program : @source.Code) -> @target.Definition raise @utils.Fault 
 pub fn compiler() -> @definition.Compiler[
   @source.Code,
   @source.Ainput,
-  @source.Rinput,
-  @source.Routput,
   @source.Foutput,
   @target.Code,
   @target.Ainput,
-  @target.Rinput,
-  @target.Routput,
   @target.Foutput,
 ] {
   @definition.Compiler(
     compile_code=compile,
     encode_ainput=input => { value: input.value, },
     encode_rinput=input => input,
-    decode_routput=output => output,
     decode_foutput=output => { value: output.value, },
   )
 }

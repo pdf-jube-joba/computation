@@ -322,12 +322,12 @@ fn transition(s : State) -> State raise @utils.Fault {
 ///|
 fn step(
   s : State,
-  _input : Rinput,
-) -> @definition.Transition[State, Routput, Foutput] raise @utils.Fault {
+  _input : @utils.Nat,
+) -> @definition.Transition[State, Foutput] raise @utils.Fault {
   match s.control {
     Return(v) if s.arguments.is_empty() && s.stack.is_empty() =>
       @definition.Halt(v)
-    _ => @definition.Continue(transition(s), ())
+    _ => @definition.Continue(transition(s))
   }
 }
 

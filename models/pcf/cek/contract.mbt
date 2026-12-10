@@ -10,12 +10,6 @@ pub type Code = @s.Expr
 pub type Ainput = @s.Inputs
 
 ///|
-pub type Rinput = Unit
-
-///|
-pub type Routput = @s.Output
-
-///|
 pub type Foutput = @utils.Nat
 
 ///|

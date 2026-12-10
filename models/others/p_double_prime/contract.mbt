@@ -51,12 +51,6 @@ pub impl @definition.Text for Configuration with fn parse(text) {
 pub type Ainput = Configuration
 
 ///|
-pub type Rinput = Unit
-
-///|
-pub type Routput = Unit
-
-///|
 pub type Foutput = NaturalTape
 
 ///|

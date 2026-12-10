@@ -32,7 +32,7 @@ S K K x → K x (K x) → x
 ## 実行
 
 モデル名は `ski_calculus`。Code に項を入れる。
-AInput・RInput・ROutput は空文字列で、FOutput は正規形。
+Initial input is empty, runtime input is ignored, and the final output is the normal form.
 保存する状態は現在の項そのもので、描画にも現在の項を表示する。
 
 code:

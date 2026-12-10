@@ -8,7 +8,7 @@ import {
 }
 
 // Values
-pub fn model() -> @definition.Model[Code, ByteArray, Unit, Routput, ByteArray, State]
+pub fn model() -> @definition.Model[Code, ByteArray, ByteArray, State]
 
 // Errors
 
@@ -25,17 +25,10 @@ pub(all) struct Code {
 }
 pub impl @definition.Text for Code
 
-pub(all) enum Routput {
-  Silent
-  Wrote(Byte)
-}
-pub impl @definition.Text for Routput
-
 type State
 pub impl @definition.Render for State
 pub impl @definition.Snapshot for State
 
 // Type aliases
-pub type Rinput = Unit
 
 // Traits

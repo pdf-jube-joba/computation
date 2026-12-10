@@ -8,7 +8,7 @@ import {
 }
 
 // Values
-pub fn model() -> @definition.Model[Code, Ainput, Unit, Unit, @utils.Nat, State]
+pub fn model() -> @definition.Model[Code, Ainput, @utils.Nat, State]
 
 // Errors
 
@@ -27,9 +27,5 @@ pub impl @definition.Snapshot for State
 
 // Type aliases
 pub using @utils {type Nat as Foutput}
-
-pub type Rinput = Unit
-
-pub type Routput = Unit
 
 // Traits

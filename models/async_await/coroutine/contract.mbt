@@ -20,12 +20,6 @@ pub type Code = Program
 pub type Ainput = UInt32
 
 ///|
-pub type Rinput = UInt32
-
-///|
-pub type Routput = String
-
-///|
 pub type Foutput = Environment
 
 ///|

@@ -12,6 +12,5 @@ world compiler {
   export compile-code: func(input: string) -> result<string, string>;
   export encode-ainput: func(ainput: string) -> result<string, string>;
   export encode-rinput: func(rinput: string) -> result<string, string>;
-  export decode-routput: func(output: string) -> result<string, string>;
   export decode-foutput: func(output: string) -> result<string, string>;
 }

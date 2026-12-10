@@ -7,12 +7,6 @@ pub impl @definition.Text for Code with fn parse(text) {
 pub type Ainput = @a.Environment
 
 ///|
-pub type Rinput = Unit
-
-///|
-pub type Routput = String
-
-///|
 pub type Foutput = @a.Environment
 
 ///|

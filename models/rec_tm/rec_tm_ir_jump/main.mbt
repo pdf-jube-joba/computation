@@ -111,8 +111,8 @@ fn make(program : Code, input : @s.Tape) -> State raise @utils.Fault {
 ///|
 fn step(
   s : State,
-  _input : Rinput,
-) -> @definition.Transition[State, Routput, Foutput] raise @utils.Fault {
+  _input : @utils.Nat,
+) -> @definition.Transition[State, Foutput] raise @utils.Fault {
   if s.pc >= s.program.body.length() {
     return @definition.Halt(@s.Tape::{ value: s.tape, })
   }
@@ -144,7 +144,7 @@ fn step(
       }
     }
   }
-  @definition.Continue(next, ())
+  @definition.Continue(next)
 }
 
 ///|
@@ -212,14 +212,7 @@ fn decode(j : Json) -> State raise @utils.Fault {
 }
 
 ///|
-pub fn model() -> @definition.Model[
-  Code,
-  Ainput,
-  Rinput,
-  Routput,
-  Foutput,
-  State,
-] {
+pub fn model() -> @definition.Model[Code, Ainput, Foutput, State] {
   @definition.Model(make=(code, input) => make(code, input), step=(state, input) => {
     step(state, input)
   })

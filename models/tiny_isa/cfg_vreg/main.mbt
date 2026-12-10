@@ -92,8 +92,8 @@ fn eval_cond(s : State, c : Cond) -> Bool raise @utils.Fault {
 ///|
 fn step(
   s : State,
-  _input : Rinput,
-) -> @definition.Transition[State, Routput, Foutput] raise @utils.Fault {
+  _input : @utils.Nat,
+) -> @definition.Transition[State, Foutput] raise @utils.Fault {
   if s.halted {
     return @definition.Halt(Memory::{ values: s.memory, })
   }
@@ -141,7 +141,7 @@ fn step(
     current_block < s.compiled.blocks.length(),
     "Block address out of range: " + current_block.to_string(),
   )
-  @definition.Continue({ ..s, current_block, }, ())
+  @definition.Continue({ ..s, current_block, })
 }
 
 ///|
@@ -210,14 +210,7 @@ fn render(s : State) -> Array[@definition.Block] {
 }
 
 ///|
-pub fn model() -> @definition.Model[
-  Code,
-  Ainput,
-  Rinput,
-  Routput,
-  Foutput,
-  State,
-] {
+pub fn model() -> @definition.Model[Code, Ainput, Foutput, State] {
   @definition.Model(make=(code, input) => make(code, input), step=(state, input) => {
     step(state, input)
   })

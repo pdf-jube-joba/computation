@@ -26,6 +26,7 @@ fn make(code : Code, input : Environment) -> State raise @utils.Fault {
     heap: [],
     next_handle: 1,
     halted: false,
+    printed: [],
   }
 }
 
@@ -106,14 +107,13 @@ fn output(state : State) -> Environment raise @utils.Fault {
 fn execute_statement(
   state : State,
   statement : Stmt,
-  input : String,
-) -> (State, String) raise @utils.Fault {
+  input : @utils.Nat,
+) -> State raise @utils.Fault {
   match statement {
-    Nop => (state, "")
-    Assign(name, value) =>
-      (put_register(state, name, eval_value(state, value)), "")
+    Nop => state
+    Assign(name, value) => put_register(state, name, eval_value(state, value))
     Load(name, place) =>
-      (put_register(state, name, load_key(state, eval_place(state, place))), "")
+      put_register(state, name, load_key(state, eval_place(state, place)))
     BinOp(name, left, operation, right) => {
       let left = number(state, eval_value(state, left))
       let right = number(state, eval_value(state, right))
@@ -121,29 +121,26 @@ fn execute_statement(
         Add => left + right
         Sub => @utils.sub(left, right)
       }
-      (put_register(state, name, Num(value)), "")
+      put_register(state, name, Num(value))
     }
     Store(place, value) =>
-      (write_key(state, eval_place(state, place), eval_value(state, value)), "")
+      write_key(state, eval_place(state, place), eval_value(state, value))
     Push(value) => {
       let stack = state.stack.copy()
       stack.push(eval_value(state, value))
-      ({ ..state, stack, }, "")
+      { ..state, stack, }
     }
     Pop(name) => {
       @utils.require(!state.stack.is_empty(), "pop on empty stack")
       let last = state.stack.length() - 1
       let next = put_register(state, name, state.stack[last])
-      ({ ..next, stack: state.stack[:last].to_owned(), }, "")
+      { ..next, stack: state.stack[:last].to_owned(), }
     }
     LGet(name) =>
-      (
-        put_register(
-          state,
-          name,
-          Num(@utils.nint(state.stack.length().reinterpret_as_uint())),
-        ),
-        "",
+      put_register(
+        state,
+        name,
+        Num(@utils.nint(state.stack.length().reinterpret_as_uint())),
       )
     HAlloc(size, name) => {
       let size = index(state, eval_value(state, size))
@@ -154,18 +151,15 @@ fn execute_statement(
         name,
         Num(@utils.nint(handle.reinterpret_as_uint())),
       )
-      (
-        {
-          ..next,
-          next_handle: handle + 1,
-          heap: assoc_set(
-            state.heap,
-            handle,
-            Array::make(size, Num(@utils.zero())),
-          ),
-        },
-        "",
-      )
+      {
+        ..next,
+        next_handle: handle + 1,
+        heap: assoc_set(
+          state.heap,
+          handle,
+          Array::make(size, Num(@utils.zero())),
+        ),
+      }
     }
     HFree(value) => {
       let handle = index(state, eval_value(state, value))
@@ -173,22 +167,25 @@ fn execute_statement(
         assoc_get(state.heap, handle) is Some(_),
         "hfree unknown handle: \{handle}",
       )
-      ({ ..state, heap: state.heap.filter(entry => entry.0 != handle), }, "")
+      { ..state, heap: state.heap.filter(entry => entry.0 != handle), }
     }
-    Print(name) => (state, @utils.to_bytes(number(state, reg(state, name))))
-    Input(place) =>
-      (
-        write_key(state, eval_place(state, place), Num(@utils.of_bytes(input))),
-        "",
-      )
+    Print(name) =>
+      {
+        ..state,
+        printed: [
+          ..state.printed,
+          @utils.to_bytes(number(state, reg(state, name))),
+        ],
+      }
+    Input(place) => write_key(state, eval_place(state, place), Num(input))
   }
 }
 
 ///|
 fn step(
   state : State,
-  input : Rinput,
-) -> @definition.Transition[State, Routput, Foutput] raise @utils.Fault {
+  input : @utils.Nat,
+) -> @definition.Transition[State, Foutput] raise @utils.Fault {
   if state.halted {
     return @definition.Halt(output(state))
   }
@@ -208,8 +205,8 @@ fn step(
   if state.current_line < statements {
     let statement = block.stmts[state.current_line]
     let next = { ..state, current_line: state.current_line + 1, }
-    let (next, output) = execute_statement(next, statement, input)
-    @definition.Continue(next, output)
+    let next = execute_statement(next, statement, input)
+    @definition.Continue(next)
   } else if state.current_line < statements + jumps.length() {
     let jump = jumps[state.current_line - statements]
     let next = { ..state, current_line: state.current_line + 1, }
@@ -219,12 +216,11 @@ fn step(
       } else {
         next
       },
-      "",
     )
   } else if state.current_line == statements + jumps.length() {
     match block.cont {
-      Go(_, value) => @definition.Continue(jump_go(state, value), "")
-      Enter(_, value) => @definition.Continue(jump_enter(state, value), "")
+      Go(_, value) => @definition.Continue(jump_go(state, value))
+      Enter(_, value) => @definition.Continue(jump_enter(state, value))
       Halt(_) => @definition.Halt(output(state))
     }
   } else {
@@ -261,6 +257,7 @@ fn render(state : State) -> Array[@definition.Block] {
     }
   }
   [
+    @definition.titled("printed", @utils.join(state.printed, "")),
     @definition.titled(
       "current_region",
       ":" +
@@ -317,14 +314,7 @@ fn render(state : State) -> Array[@definition.Block] {
 }
 
 ///|
-pub fn model() -> @definition.Model[
-  Code,
-  Ainput,
-  Rinput,
-  Routput,
-  Foutput,
-  State,
-] {
+pub fn model() -> @definition.Model[Code, Ainput, Foutput, State] {
   @definition.Model(make=(code, input) => make(code, input), step=(state, input) => {
     step(state, input)
   })

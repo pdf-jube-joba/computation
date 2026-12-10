@@ -63,8 +63,8 @@ fn output(s : State) -> @machine.Image {
 ///|
 fn step(
   s : State,
-  _input : Rinput,
-) -> @definition.Transition[State, Routput, Foutput] raise @utils.Fault {
+  _input : @utils.Nat,
+) -> @definition.Transition[State, Foutput] raise @utils.Fault {
   if s.halted {
     return @definition.Halt(output(s))
   }
@@ -86,7 +86,7 @@ fn step(
   if halted {
     @definition.Halt(output(next))
   } else {
-    @definition.Continue(next, ())
+    @definition.Continue(next)
   }
 }
 
@@ -177,14 +177,7 @@ fn render(s : State) -> Array[@definition.Block] {
 }
 
 ///|
-pub fn model() -> @definition.Model[
-  Code,
-  Ainput,
-  Rinput,
-  Routput,
-  Foutput,
-  State,
-] {
+pub fn model() -> @definition.Model[Code, Ainput, Foutput, State] {
   @definition.Model(make=(code, input) => make(code, input), step=(state, input) => {
     step(state, input)
   })

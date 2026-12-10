@@ -10,9 +10,9 @@ import {
 // Values
 pub fn direction_text(Int32) -> String
 
-pub fn model() -> @definition.Model[Definition, Tape, Unit, Unit, Tape, State]
+pub fn model() -> @definition.Model[Definition, Tape, Tape, State]
 
-pub fn multi_model() -> @definition.Model[MultiCode, Tapes, Unit, Unit, Tapes, MultiState]
+pub fn multi_model() -> @definition.Model[MultiCode, Tapes, Tapes, MultiState]
 
 pub fn parse_code(String, Bool) -> Definition raise @utils.Fault
 
@@ -70,8 +70,5 @@ pub(all) struct Tapes {
 pub impl @definition.Text for Tapes
 
 // Type aliases
-pub type Rinput = Unit
-
-pub type Routput = Unit
 
 // Traits

@@ -8,7 +8,7 @@ import {
 }
 
 // Values
-pub fn compiler() -> @definition.Compiler[@flow_ir.Code, @flow_ir.Environment, String, String, @flow_ir.Environment, @core_machine.Code, @core_machine.MemoryImage, String, String, @core_machine.MemoryImage]
+pub fn compiler() -> @definition.Compiler[@flow_ir.Code, @flow_ir.Environment, @flow_ir.Environment, @core_machine.Code, @core_machine.MemoryImage, @core_machine.MemoryImage]
 
 // Errors
 

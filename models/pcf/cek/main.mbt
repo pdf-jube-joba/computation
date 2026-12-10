@@ -24,6 +24,7 @@ priv enum Phase {
 
 ///|
 struct State {
+  printed : Array[@utils.Nat]
   code : @s.Expr
   state : Phase
 }
@@ -133,27 +134,39 @@ fn transition(
 
 ///|
 fn make(code : @s.Expr, input : @s.Inputs) -> State {
-  { code, state: EvalExpr(@s.apply_inputs(code, input.values), [], [Init]), }
+  {
+    code,
+    state: EvalExpr(@s.apply_inputs(code, input.values), [], [Init]),
+    printed: [],
+  }
 }
 
 ///|
 fn step(
   s : State,
-  _input : Rinput,
+  _input : @utils.Nat,
   statements : Bool,
-) -> @definition.Transition[State, Routput, Foutput] raise @utils.Fault {
+) -> @definition.Transition[State, Foutput] raise @utils.Fault {
   match s.state {
     Return(v, k) if k.length() == 1 =>
       match k[0] {
         Init => @definition.Halt(@s.as_nat(v))
         _ => {
           let (state, out) = transition(s.state, statements)
-          @definition.Continue({ ..s, state, }, out)
+          @definition.Continue({
+            ..s,
+            state,
+            printed: @s.record_print(s.printed, out),
+          })
         }
       }
     _ => {
       let (state, out) = transition(s.state, statements)
-      @definition.Continue({ ..s, state, }, out)
+      @definition.Continue({
+        ..s,
+        state,
+        printed: @s.record_print(s.printed, out),
+      })
     }
   }
 }
@@ -163,12 +176,14 @@ fn encode(s : State, statements : Bool) -> Json {
   @utils.object([
     ("code", @s.expr_json(s.code)),
     ("state", phase_json(s.state, statements)),
+    ("printed", @s.print_history_json(s.printed)),
   ])
 }
 
 ///|
 fn decode(j : Json, statements : Bool) -> State raise @utils.Fault {
   {
+    printed: @utils.snapshot_array(j, "printed").map(@utils.json_nat),
     code: @s.decode_expr(@utils.field(j, "code")),
     state: decode_phase(@utils.field(j, "state"), statements),
   }
@@ -199,6 +214,7 @@ fn render(s : State, statements : Bool) -> Array[@definition.Block] {
   }
   [
     @definition.titled("code", @s.print(s.code)),
+    @s.render_print_history(s.printed),
     @definition.text_table("state", ["field", "value"], [
       ["mode", mode],
       ["focus", focus],
@@ -213,14 +229,7 @@ fn render(s : State, statements : Bool) -> Array[@definition.Block] {
 }
 
 ///|
-pub fn model() -> @definition.Model[
-  Code,
-  Ainput,
-  Rinput,
-  Routput,
-  Foutput,
-  State,
-] {
+pub fn model() -> @definition.Model[Code, Ainput, Foutput, State] {
   @definition.Model(make=(code, input) => make(code, input), step=(state, input) => {
     step(state, input, false)
   })
@@ -230,8 +239,6 @@ pub fn model() -> @definition.Model[
 pub fn statement_model() -> @definition.Model[
   @s.StatementCode,
   Ainput,
-  Rinput,
-  Routput,
   Foutput,
   StatementState,
 ] {
@@ -239,8 +246,7 @@ pub fn statement_model() -> @definition.Model[
     make=(code, input) => { value: make(code.expression, input), },
     step=(state, input) => {
       match step(state.value, input, true) {
-        @definition.Continue(next, output) =>
-          @definition.Continue({ value: next, }, output)
+        @definition.Continue(next) => @definition.Continue({ value: next, })
         @definition.Halt(output) => @definition.Halt(output)
       }
     },

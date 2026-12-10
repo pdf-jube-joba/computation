@@ -18,6 +18,7 @@ pub type Memory = Array[(@utils.Nat, RuntimeValue)]
 
 ///|
 struct State {
+  printed : Array[String]
   code : Code
   block : String
   line : Int32
@@ -256,6 +257,7 @@ fn make(code : Code, input : MemoryImage) -> State raise @utils.Fault {
     block: "main",
     line: 0,
     registers: [],
+    printed: [],
     memory: Array::makei(code.memories, i => {
       if i == 0 {
         normalize(input)
@@ -431,8 +433,8 @@ fn jump(s : State, v : ValueExpr) -> State raise @utils.Fault {
 ///|
 fn step(
   s : State,
-  input : Rinput,
-) -> @definition.Transition[State, Routput, Foutput] raise @utils.Fault {
+  input : @utils.Nat,
+) -> @definition.Transition[State, Foutput] raise @utils.Fault {
   let b = match s.code.blocks.iter().find_first(b => b.label == s.block) {
     Some(b) => b
     None => @utils.error("Unknown current block")
@@ -441,22 +443,23 @@ fn step(
   let ni = b.ifs.length()
   @utils.require(s.line >= 0, "Invalid instruction position")
   if s.line < ns {
-    let (next, out) = match b.stmts[s.line] {
-      Print(v) => (s, @utils.to_bytes(num(eval(s, v))))
+    let next = match b.stmts[s.line] {
+      Print(v) =>
+        { ..s, printed: [..s.printed, @utils.to_bytes(num(eval(s, v)))], }
       Input(p) => {
         let (m, i) = place(s, p)
-        (store(s, m, i, Num(@utils.of_bytes(input))), "")
+        store(s, m, i, Num(input))
       }
       Assign(r, e) => {
         let v = rhs(s, e)
-        ({ ..s, registers: @utils.env_set(s.registers, r, v), }, "")
+        { ..s, registers: @utils.env_set(s.registers, r, v), }
       }
       Store(p, v) => {
         let (m, i) = place(s, p)
-        (store(s, m, i, eval(s, v)), "")
+        store(s, m, i, eval(s, v))
       }
     }
-    @definition.Continue({ ..next, line: s.line + 1, }, out)
+    @definition.Continue({ ..next, line: s.line + 1, })
   } else if s.line < ns + ni {
     let j = b.ifs[s.line - ns]
     @definition.Continue(
@@ -465,12 +468,11 @@ fn step(
       } else {
         { ..s, line: s.line + 1, }
       },
-      "",
     )
   } else if s.line == ns + ni {
     match b.ending {
       Halt => @definition.Halt(MemoryImage::{ values: normalize(s.memory[0]), })
-      Goto(v) => @definition.Continue(jump(s, v), "")
+      Goto(v) => @definition.Continue(jump(s, v))
     }
   } else {
     @utils.error("Invalid instruction position")
@@ -480,6 +482,7 @@ fn step(
 ///|
 fn encode(s : State) -> Json {
   @utils.object([
+    ("printed", @utils.jarray(s.printed.map(@utils.jstr))),
     ("code", code_json(s.code)),
     ("block", @utils.jstr(s.block)),
     ("line", @utils.jint(s.line)),
@@ -518,7 +521,8 @@ fn decode(j : Json) -> State raise @utils.Fault {
   for mem in memory {
     validate_memory(code, mem)
   }
-  { code, block, line, registers, memory, }
+  let printed = @utils.snapshot_array(j, "printed").map(@utils.string)
+  { code, block, line, registers, memory, printed, }
 }
 
 ///|
@@ -530,6 +534,7 @@ fn render(s : State) -> Array[@definition.Block] {
     }
   }
   [
+    @definition.titled("printed", @utils.join(s.printed, "")),
     @definition.text_table("status", ["field", "value"], [
       ["block", ":" + s.block],
       ["line", s.line.to_string()],
@@ -548,14 +553,7 @@ fn render(s : State) -> Array[@definition.Block] {
 }
 
 ///|
-pub fn model() -> @definition.Model[
-  Code,
-  Ainput,
-  Rinput,
-  Routput,
-  Foutput,
-  State,
-] {
+pub fn model() -> @definition.Model[Code, Ainput, Foutput, State] {
   @definition.Model(make=(code, input) => make(code, input), step=(state, input) => {
     step(state, input)
   })

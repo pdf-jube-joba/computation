@@ -42,15 +42,6 @@ fn arity(k : Kind) -> Int32 {
 }
 
 ///|
-fn ordinal(k : Kind) -> Int32 {
-  match k {
-    Gamma => 0
-    Delta => 1
-    Epsilon => 2
-  }
-}
-
-///|
 fn kind_name(k : Kind) -> String {
   match k {
     Gamma => "gamma"
@@ -278,7 +269,7 @@ fn rewrite(
   net : Net,
   first : String,
   second : String,
-) -> (Net, String) raise @utils.Fault {
+) -> Net raise @utils.Fault {
   let (a, b) = if first <= second { (first, second) } else { (second, first) }
   @utils.require(
     active_pairs(net).contains((a, b)),
@@ -346,15 +337,7 @@ fn rewrite(
   let edges = net.wires.filter(pair => wire(pair.0, pair.1) != principal)
   edges.append(replacement)
   let (wires, loops) = splice(edges, removed, net.loops)
-  let (left, right) = if ordinal(ka) <= ordinal(kb) {
-    (ka, kb)
-  } else {
-    (kb, ka)
-  }
-  (
-    validate({ agents, wires, loops, }),
-    kind_name(left) + "-" + kind_name(right),
-  )
+  validate({ agents, wires, loops, })
 }
 
 ///|
@@ -365,17 +348,20 @@ fn make(code : Net, _input : Unit) -> State {
 ///|
 fn step(
   s : State,
-  input : Rinput,
-) -> @definition.Transition[State, Routput, Foutput] raise @utils.Fault {
-  let selected = input.pair
+  input : @utils.Nat,
+) -> @definition.Transition[State, Foutput] raise @utils.Fault {
   let pairs = active_pairs(s.net)
-  if pairs.is_empty() && selected is None {
+  if pairs.is_empty() {
     return @definition.Halt(s.net)
   }
-  let pair = selected.unwrap_or_else(() => pairs[0])
+  @utils.require(
+    input < @utils.nint(pairs.length().reinterpret_as_uint()),
+    "Active pair index out of range",
+  )
+  let pair = pairs[input.to_int()]
   @utils.require(s.steps < 2147483647, "Step count overflow")
-  let (net, output) = rewrite(s.net, pair.0, pair.1)
-  @definition.Continue({ net, steps: s.steps + 1, }, output)
+  let net = rewrite(s.net, pair.0, pair.1)
+  @definition.Continue({ net, steps: s.steps + 1, })
 }
 
 ///|
@@ -519,8 +505,8 @@ fn render(s : State) -> Array[@definition.Block] {
     @definition.graph("net (principal port = 0)", nodes, edges),
     @definition.text_table(
       "active pairs",
-      ["agent", "agent"],
-      active.map(pair => [pair.0, pair.1]),
+      ["index", "agent", "agent"],
+      active.mapi((index, pair) => [index.to_string(), pair.0, pair.1]),
     ),
     @definition.text_table(
       "wires",
@@ -532,14 +518,7 @@ fn render(s : State) -> Array[@definition.Block] {
 }
 
 ///|
-pub fn model() -> @definition.Model[
-  Code,
-  Ainput,
-  Rinput,
-  Routput,
-  Foutput,
-  State,
-] {
+pub fn model() -> @definition.Model[Code, Ainput, Foutput, State] {
   @definition.Model(make=(code, input) => make(code, input), step=(state, input) => {
     step(state, input)
   })

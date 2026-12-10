@@ -1,5 +1,6 @@
 ///|
 struct State {
+  printed : Array[String]
   code : Code
   current_region : Int32
   current_block : Int32

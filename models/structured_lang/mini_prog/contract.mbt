@@ -29,12 +29,6 @@ pub impl @definition.Text for Ainput with fn parse(text) {
 }
 
 ///|
-pub type Rinput = Unit
-
-///|
-pub type Routput = Unit
-
-///|
 pub type Foutput = @utils.Nat
 
 ///|

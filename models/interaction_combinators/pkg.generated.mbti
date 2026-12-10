@@ -8,7 +8,7 @@ import {
 }
 
 // Values
-pub fn model() -> @definition.Model[Net, Unit, Selection, String, Net, State]
+pub fn model() -> @definition.Model[Net, Unit, Net, State]
 
 // Errors
 
@@ -18,19 +18,11 @@ pub fn model() -> @definition.Model[Net, Unit, Selection, String, Net, State]
 type Net
 pub impl @definition.Text for Net
 
-#alias(Rinput)
-pub(all) struct Selection {
-  pair : (String, String)?
-}
-pub impl @definition.Text for Selection
-
 type State
 pub impl @definition.Render for State
 pub impl @definition.Snapshot for State
 
 // Type aliases
 pub type Ainput = Unit
-
-pub type Routput = String
 
 // Traits

@@ -113,8 +113,8 @@ fn set(
 ///|
 fn step(
   s : State,
-  _input : Rinput,
-) -> @definition.Transition[State, Routput, Foutput] raise @utils.Fault {
+  _input : @utils.Nat,
+) -> @definition.Transition[State, Foutput] raise @utils.Fault {
   let pc = @utils.index(s.pc)
   if pc >= s.commands.length() {
     return @definition.Halt(Environment::{ values: s.env, })
@@ -128,7 +128,7 @@ fn step(
     Ifnz(name, target) =>
       (s.env, if lookup(s.env, name).is_zero() { next_pc } else { target })
   }
-  @definition.Continue({ ..s, env, pc, }, ())
+  @definition.Continue({ ..s, env, pc, })
 }
 
 ///|
@@ -257,14 +257,7 @@ fn render(s : State) -> Array[@definition.Block] {
 }
 
 ///|
-pub fn model() -> @definition.Model[
-  Code,
-  Ainput,
-  Rinput,
-  Routput,
-  Foutput,
-  State,
-] {
+pub fn model() -> @definition.Model[Code, Ainput, Foutput, State] {
   @definition.Model(make=(code, input) => make(code, input), step=(state, input) => {
     step(state, input)
   })

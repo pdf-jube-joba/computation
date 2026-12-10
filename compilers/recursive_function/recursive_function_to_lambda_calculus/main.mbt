@@ -202,13 +202,9 @@ fn decode_number(t : @target.Term) -> @utils.Nat raise @utils.Fault {
 pub fn compiler() -> @definition.Compiler[
   @source.Code,
   @source.Ainput,
-  @source.Rinput,
-  @source.Routput,
   @source.Foutput,
   @target.Code,
   @target.Ainput,
-  @target.Rinput,
-  @target.Routput,
   @target.Foutput,
 ] {
   @definition.Compiler(
@@ -220,8 +216,7 @@ pub fn compiler() -> @definition.Compiler[
       let next : Ref[Int32] = { val: 0, }
       { values: input.values.map(n => church(next, @utils.index(n))), }
     },
-    encode_rinput=_ => 0,
-    decode_routput=output => output,
+    encode_rinput=_ => @utils.zero(),
     decode_foutput=decode_number,
   )
 }

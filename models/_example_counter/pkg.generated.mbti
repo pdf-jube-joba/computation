@@ -8,7 +8,7 @@ import {
 }
 
 // Values
-pub fn model() -> @definition.Model[Count, Unit, Operation, Event, Unit, Count]
+pub fn model() -> @definition.Model[Count, Unit, Unit, Count]
 
 // Errors
 
@@ -20,20 +20,6 @@ pub(all) struct Count {
 pub impl @definition.Render for Count
 pub impl @definition.Snapshot for Count
 pub impl @definition.Text for Count
-
-#alias(Routput)
-pub(all) enum Event {
-  Incremented
-  Decremented
-}
-pub impl @definition.Text for Event
-
-#alias(Rinput)
-pub(all) enum Operation {
-  Inc
-  Dec
-}
-pub impl @definition.Text for Operation
 
 // Type aliases
 pub type Ainput = Unit

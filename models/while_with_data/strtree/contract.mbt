@@ -33,12 +33,6 @@ pub type Code = Stmt
 pub type Ainput = Environment
 
 ///|
-pub type Rinput = Unit
-
-///|
-pub type Routput = Unit
-
-///|
 pub type Foutput = Environment
 
 ///|

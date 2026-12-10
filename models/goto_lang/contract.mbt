@@ -32,12 +32,6 @@ pub impl @definition.Text for Environment with fn print(value) {
 pub type Ainput = Environment
 
 ///|
-pub type Rinput = Unit
-
-///|
-pub type Routput = Unit
-
-///|
 pub type Foutput = Environment
 
 ///|

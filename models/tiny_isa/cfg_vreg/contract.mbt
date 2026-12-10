@@ -22,12 +22,6 @@ pub impl @definition.Text for Memory with fn print(value) {
 pub type Ainput = Memory
 
 ///|
-pub type Rinput = Unit
-
-///|
-pub type Routput = Unit
-
-///|
 pub type Foutput = Memory
 
 ///|

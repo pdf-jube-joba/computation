@@ -64,8 +64,8 @@ fn next_command(s : State) -> Command? {
 ///|
 fn step(
   s : State,
-  _input : Unit,
-) -> @definition.Transition[State, Unit, @expr.Environment] {
+  _input : @utils.Nat,
+) -> @definition.Transition[State, @expr.Environment] {
   match next_command(s) {
     None => @definition.Halt(s.env)
     Some(Assign(name, value)) => {
@@ -73,7 +73,7 @@ fn step(
       let env = @expr.Environment::{
         values: @utils.env_set(s.env.values, name, value),
       }
-      @definition.Continue({ ..s, env, pc: s.pc + @utils.one(), }, ())
+      @definition.Continue({ ..s, env, pc: s.pc + @utils.one(), })
     }
     Some(If(condition, target)) => {
       let pc = if @expr.eval_bexp(condition, s.env.values) {
@@ -81,9 +81,9 @@ fn step(
       } else {
         s.pc + @utils.one()
       }
-      @definition.Continue({ ..s, pc, }, ())
+      @definition.Continue({ ..s, pc, })
     }
-    Some(Goto(target)) => @definition.Continue({ ..s, pc: target, }, ())
+    Some(Goto(target)) => @definition.Continue({ ..s, pc: target, })
   }
 }
 
@@ -91,8 +91,6 @@ fn step(
 pub fn model() -> @definition.Model[
   Code,
   @expr.Environment,
-  Unit,
-  Unit,
   @expr.Environment,
   State,
 ] {

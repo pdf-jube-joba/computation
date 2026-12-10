@@ -12,7 +12,7 @@ import {
 // Values
 pub fn compile(@rec_tm_ir.Code) -> @rec_tm_ir_jump.Code raise @utils.Fault
 
-pub fn compiler() -> @definition.Compiler[@rec_tm_ir.Code, @shared.Tape, Unit, Unit, @shared.Tape, @rec_tm_ir_jump.Code, @shared.Tape, Unit, Unit, @shared.Tape]
+pub fn compiler() -> @definition.Compiler[@rec_tm_ir.Code, @shared.Tape, @shared.Tape, @rec_tm_ir_jump.Code, @shared.Tape, @shared.Tape]
 
 // Errors
 

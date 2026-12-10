@@ -166,13 +166,9 @@ fn statement(c : @lower.Builder, stmt : @s.Stmt, cont : String) -> String {
 pub fn compiler() -> @definition.Compiler[
   @s.Code,
   @s.Ainput,
-  @s.Rinput,
-  @s.Routput,
   @s.Foutput,
   @ir.Code,
   @ir.Ainput,
-  @ir.Rinput,
-  @ir.Routput,
   @ir.Foutput,
 ] {
   @definition.Compiler(
@@ -191,8 +187,7 @@ pub fn compiler() -> @definition.Compiler[
       ])
     },
     encode_ainput=input => @lower.encode_env(input.values),
-    encode_rinput=_ => "",
-    decode_routput=_ => (),
+    encode_rinput=_ => @utils.zero(),
     decode_foutput=output => { values: @lower.decode_env(output), },
   )
 }

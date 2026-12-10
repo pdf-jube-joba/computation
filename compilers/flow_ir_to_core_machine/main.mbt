@@ -108,20 +108,15 @@ fn compile(source : @f.Code) -> @c.Code raise @utils.Fault {
 pub fn compiler() -> @definition.Compiler[
   @f.Code,
   @f.Ainput,
-  @f.Rinput,
-  @f.Routput,
   @f.Foutput,
   @c.Code,
   @c.Ainput,
-  @c.Rinput,
-  @c.Routput,
   @c.Foutput,
 ] {
   @definition.Compiler(
     compile_code=compile,
     encode_ainput=input => encode_input(input),
     encode_rinput=input => input,
-    decode_routput=output => output,
     decode_foutput=decode_output,
   )
 }

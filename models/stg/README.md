@@ -117,7 +117,7 @@ black hole と更新フレームの対応を検証する。遷移は不変デー
 
 ## 入出力
 
-`AInput` / `RInput` / `ROutput` は空文字列。
+Initial input is empty. The machine ignores runtime input.
 `FOutput` は自然数、`\con Cons(1, @2)`、`\function @2` のいずれか。
 `@2` は停止直前の snapshot のヒープアドレスで、フィールドの深い評価は行わない。
 

@@ -63,8 +63,8 @@ fn elementary_make(code : Rule, input : Row) -> Elementary raise @utils.Fault {
 ///|
 fn elementary_step(
   s : Elementary,
-  _input : Unit,
-) -> @definition.Transition[Elementary, Row, Unit] raise @utils.Fault {
+  _input : @utils.Nat,
+) -> @definition.Transition[Elementary, Unit] raise @utils.Fault {
   @utils.require(s.generation < 2147483647, "Generation overflow")
   fn at(i) {
     if i < 0 || i >= s.cells.length() {
@@ -82,15 +82,12 @@ fn elementary_step(
   let cells = Array::makei(s.cells.length() + 2, i => {
     transition(at(i - 2), at(i - 1), at(i))
   })
-  @definition.Continue(
-    {
-      ..s,
-      generation: s.generation + 1,
-      background: transition(s.background, s.background, s.background),
-      cells,
-    },
-    Row::{ cells, },
-  )
+  @definition.Continue({
+    ..s,
+    generation: s.generation + 1,
+    background: transition(s.background, s.background, s.background),
+    cells,
+  })
 }
 
 ///|
@@ -124,7 +121,7 @@ fn elementary_decode(j : Json) -> Elementary raise @utils.Fault {
 }
 
 ///|
-pub fn model() -> @definition.Model[Rule, Row, Unit, Row, Unit, Elementary] {
+pub fn model() -> @definition.Model[Rule, Row, Unit, Elementary] {
   @definition.Model(make=(code, input) => elementary_make(code, input), step=(
     state,
     input,
@@ -158,8 +155,8 @@ fn life_make(_code : Unit, input : Grid) -> Life raise @utils.Fault {
 ///|
 fn life_step(
   s : Life,
-  _input : Unit,
-) -> @definition.Transition[Life, Grid, Unit] raise @utils.Fault {
+  _input : @utils.Nat,
+) -> @definition.Transition[Life, Unit] raise @utils.Fault {
   @utils.require(s.generation < 2147483647, "Generation overflow")
   let height = s.cells.length()
   let width = s.cells[0].length()
@@ -181,9 +178,7 @@ fn life_step(
       neighbours == 3 || (neighbours == 2 && at(x, y))
     })
   })
-  @definition.Continue({ generation: s.generation + 1, cells, }, Grid::{
-    cells,
-  })
+  @definition.Continue({ generation: s.generation + 1, cells, })
 }
 
 ///|
@@ -208,7 +203,7 @@ fn life_decode(j : Json) -> Life raise @utils.Fault {
 }
 
 ///|
-pub fn life_model() -> @definition.Model[Unit, Grid, Unit, Grid, Unit, Life] {
+pub fn life_model() -> @definition.Model[Unit, Grid, Unit, Life] {
   @definition.Model(make=(code, input) => life_make(code, input), step=(
     state,
     input,

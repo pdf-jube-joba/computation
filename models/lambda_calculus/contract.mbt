@@ -27,12 +27,6 @@ pub impl @definition.Text for Ainput with fn print(value) {
 pub type Code = Term
 
 ///|
-pub type Rinput = UInt32
-
-///|
-pub type Routput = Unit
-
-///|
 pub type Foutput = Term
 
 ///|

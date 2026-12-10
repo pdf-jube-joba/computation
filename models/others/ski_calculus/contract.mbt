@@ -15,12 +15,6 @@ pub type Code = Term
 pub type Ainput = Unit
 
 ///|
-pub type Rinput = Unit
-
-///|
-pub type Routput = Unit
-
-///|
 pub type Foutput = Term
 
 ///|

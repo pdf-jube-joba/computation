@@ -340,3 +340,15 @@ pub fn[T] optional_json(value : T?, encode : (T) -> Json) -> Json {
     Some(value) => encode(value)
   }
 }
+
+///|
+pub fn snapshot_array(value : Json, name : String) -> Array[Json] raise Fault {
+  match value {
+    Object(fields) =>
+      match fields.get(name) {
+        Some(items) => array(items)
+        None => []
+      }
+    _ => error("Expected an object")
+  }
+}

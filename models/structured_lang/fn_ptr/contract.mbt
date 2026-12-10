@@ -19,12 +19,6 @@ pub impl @definition.Text for Final with fn print(value) {
 pub type Ainput = Unit
 
 ///|
-pub type Rinput = Unit
-
-///|
-pub type Routput = Unit
-
-///|
 pub type Foutput = Final
 
 ///|

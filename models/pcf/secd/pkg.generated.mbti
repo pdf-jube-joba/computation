@@ -13,7 +13,7 @@ pub fn code_json(Array[Instr]) -> @json.Json
 
 pub fn instr_json(Instr) -> @json.Json
 
-pub fn model() -> @definition.Model[Code, @shared.Inputs, Unit, @shared.Output, @utils.Nat, State]
+pub fn model() -> @definition.Model[Code, @shared.Inputs, @utils.Nat, State]
 
 pub fn parse_code(String) -> Array[Instr] raise @utils.Fault
 
@@ -54,9 +54,5 @@ pub impl @definition.Snapshot for State
 pub using @shared {type Inputs as Ainput}
 
 pub using @utils {type Nat as Foutput}
-
-pub type Rinput = Unit
-
-pub using @shared {type Output as Routput}
 
 // Traits

@@ -93,8 +93,7 @@ code:
 ```
 
 結果は `(a b c d)`。
-モデル名は `pure_lisp`。Code は S 式一つ、AInput と RInput は空文字列。
-ROutput も空で、終了時の FOutput に結果の S 式を返す。
+The `pure_lisp` model takes a single S-expression as code and an empty initial input. It ignores runtime input and returns the resulting S-expression when it halts.
 
 評価器は評価・値の返却・関数適用を明示した継続付き抽象機械で、
 一回の step で一つの遷移を進める。`eval` や再帰もこの機械上で実行する。

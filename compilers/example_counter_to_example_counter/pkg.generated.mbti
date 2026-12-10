@@ -7,7 +7,7 @@ import {
 }
 
 // Values
-pub fn compiler() -> @definition.Compiler[@_example_counter.Count, Unit, @_example_counter.Operation, @_example_counter.Event, Unit, @_example_counter.Count, Unit, @_example_counter.Operation, @_example_counter.Event, Unit]
+pub fn compiler() -> @definition.Compiler[@_example_counter.Count, Unit, Unit, @_example_counter.Count, Unit, Unit]
 
 // Errors
 

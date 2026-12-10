@@ -7,7 +7,7 @@ import {
 }
 
 // Values
-pub fn compiler() -> @definition.Compiler[@shared.MultiCode, @shared.Tapes, Unit, Unit, @shared.Tapes, @shared.Definition, @shared.Tape, Unit, Unit, @shared.Tape]
+pub fn compiler() -> @definition.Compiler[@shared.MultiCode, @shared.Tapes, @shared.Tapes, @shared.Definition, @shared.Tape, @shared.Tape]
 
 // Errors
 

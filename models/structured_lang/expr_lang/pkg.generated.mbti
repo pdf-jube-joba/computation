@@ -16,7 +16,7 @@ pub fn eval_aexp(Aexp, Array[(String, @utils.Nat)]) -> @utils.Nat
 
 pub fn eval_bexp(Bexp, Array[(String, @utils.Nat)]) -> Bool
 
-pub fn model() -> @definition.Model[Stmt, Environment, Unit, Unit, Environment, State]
+pub fn model() -> @definition.Model[Stmt, Environment, Environment, State]
 
 pub fn parse_aexp(@utils.Parser) -> Aexp raise @utils.Fault
 
@@ -62,8 +62,5 @@ pub(all) enum Stmt {
 pub impl @definition.Text for Stmt
 
 // Type aliases
-pub type Rinput = Unit
-
-pub type Routput = Unit
 
 // Traits

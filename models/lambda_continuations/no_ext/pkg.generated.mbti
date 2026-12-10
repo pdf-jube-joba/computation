@@ -9,7 +9,7 @@ import {
 }
 
 // Values
-pub fn model() -> @definition.Model[Term, @shared.Inputs, Unit, Unit, Term, State]
+pub fn model() -> @definition.Model[Term, @shared.Inputs, Term, State]
 
 // Errors
 
@@ -25,9 +25,5 @@ pub impl @definition.Text for Term
 
 // Type aliases
 pub using @shared {type Inputs as Ainput}
-
-pub type Rinput = Unit
-
-pub type Routput = Unit
 
 // Traits

@@ -9,7 +9,7 @@ import {
 }
 
 // Values
-pub fn model() -> @definition.Model[@shared.Expr, @shared.Inputs, Unit, @shared.Output, @utils.Nat, State]
+pub fn model() -> @definition.Model[@shared.Expr, @shared.Inputs, @utils.Nat, State]
 
 // Errors
 
@@ -24,9 +24,5 @@ pub using @shared {type Inputs as Ainput}
 pub using @shared {type Expr as Code}
 
 pub using @utils {type Nat as Foutput}
-
-pub type Rinput = Unit
-
-pub using @shared {type Output as Routput}
 
 // Traits

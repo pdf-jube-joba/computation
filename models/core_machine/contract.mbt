@@ -27,12 +27,6 @@ pub impl @definition.Text for MemoryImage with fn print(value) {
 pub type Ainput = MemoryImage
 
 ///|
-pub type Rinput = String
-
-///|
-pub type Routput = String
-
-///|
 pub type Foutput = MemoryImage
 
 ///|

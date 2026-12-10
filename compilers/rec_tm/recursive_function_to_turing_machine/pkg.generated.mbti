@@ -9,7 +9,7 @@ import {
 }
 
 // Values
-pub fn compiler() -> @definition.Compiler[@recursive_function.Func, @recursive_function.Ainput, Unit, Unit, @utils.Nat, @shared.Definition, @shared.Tape, Unit, Unit, @shared.Tape]
+pub fn compiler() -> @definition.Compiler[@recursive_function.Func, @recursive_function.Ainput, @utils.Nat, @shared.Definition, @shared.Tape, @shared.Tape]
 
 // Errors
 

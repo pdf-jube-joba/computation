@@ -11,7 +11,7 @@ import {
 // Values
 pub fn compile(@shared.Expr) -> Array[@secd.Instr] raise @utils.Fault
 
-pub fn compiler() -> @definition.Compiler[@shared.Expr, @shared.Inputs, Unit, @shared.Output, @utils.Nat, @secd.Code, @shared.Inputs, Unit, @shared.Output, @utils.Nat]
+pub fn compiler() -> @definition.Compiler[@shared.Expr, @shared.Inputs, @utils.Nat, @secd.Code, @shared.Inputs, @utils.Nat]
 
 // Errors
 

@@ -9,7 +9,7 @@ import {
 }
 
 // Values
-pub fn compiler() -> @definition.Compiler[@recursive_function.Func, @recursive_function.Ainput, Unit, Unit, @utils.Nat, @lambda_calculus.Term, @lambda_calculus.Ainput, UInt32, Unit, @lambda_calculus.Term]
+pub fn compiler() -> @definition.Compiler[@recursive_function.Func, @recursive_function.Ainput, @utils.Nat, @lambda_calculus.Term, @lambda_calculus.Ainput, @lambda_calculus.Term]
 
 // Errors
 

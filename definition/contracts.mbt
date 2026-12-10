@@ -16,100 +16,65 @@ pub(open) trait Render {
 }
 
 ///|
-pub(all) enum Transition[S, RO, FO] {
-  Continue(S, RO)
+pub(all) enum Transition[S, FO] {
+  Continue(S)
   Halt(FO)
 }
 
 ///|
-pub struct Model[C, A, RI, RO, FO, S] {
+pub struct Model[C, A, FO, S] {
   make : (C, A) -> S raise @utils.Fault
-  step : (S, RI) -> Transition[S, RO, FO] raise @utils.Fault
+  step : (S, @utils.Nat) -> Transition[S, FO] raise @utils.Fault
 }
 
 ///|
-pub struct Compiler[SC, SA, SRI, SRO, SFO, TC, TA, TRI, TRO, TFO] {
+pub struct Compiler[SC, SA, SFO, TC, TA, TFO] {
   compile_code : (SC) -> TC raise @utils.Fault
   encode_ainput : (SA) -> TA raise @utils.Fault
-  encode_rinput : (SRI) -> TRI raise @utils.Fault
-  decode_routput : (TRO) -> SRO raise @utils.Fault
+  encode_rinput : (@utils.Nat) -> @utils.Nat raise @utils.Fault
   decode_foutput : (TFO) -> SFO raise @utils.Fault
 }
 
 ///|
 // These bounds enforce the construction contract, even though construction calls no trait methods.
 #warnings("-53")
-pub fn[
-  C : Text,
-  A : Text,
-  RI : Text,
-  RO : Text,
-  FO : Text,
-  S : Snapshot + Render,
-] Model::Model(
+pub fn[C : Text, A : Text, FO : Text, S : Snapshot + Render] Model::Model(
   make~ : (C, A) -> S raise @utils.Fault,
-  step~ : (S, RI) -> Transition[S, RO, FO] raise @utils.Fault,
-) -> Model[C, A, RI, RO, FO, S] {
+  step~ : (S, @utils.Nat) -> Transition[S, FO] raise @utils.Fault,
+) -> Model[C, A, FO, S] {
   { make, step, }
 }
 
 ///|
 #warnings("-53")
-pub fn[
-  SC : Text,
-  SA : Text,
-  SRI : Text,
-  SRO : Text,
-  SFO : Text,
-  TC : Text,
-  TA : Text,
-  TRI : Text,
-  TRO : Text,
-  TFO : Text,
-] Compiler::Compiler(
+pub fn[SC : Text, SA : Text, SFO : Text, TC : Text, TA : Text, TFO : Text] Compiler::Compiler(
   compile_code~ : (SC) -> TC raise @utils.Fault,
   encode_ainput~ : (SA) -> TA raise @utils.Fault,
-  encode_rinput~ : (SRI) -> TRI raise @utils.Fault,
-  decode_routput~ : (TRO) -> SRO raise @utils.Fault,
+  encode_rinput~ : (@utils.Nat) -> @utils.Nat raise @utils.Fault,
   decode_foutput~ : (TFO) -> SFO raise @utils.Fault,
-) -> Compiler[SC, SA, SRI, SRO, SFO, TC, TA, TRI, TRO, TFO] {
-  {
-    compile_code,
-    encode_ainput,
-    encode_rinput,
-    decode_routput,
-    decode_foutput,
-  }
+) -> Compiler[SC, SA, SFO, TC, TA, TFO] {
+  { compile_code, encode_ainput, encode_rinput, decode_foutput, }
 }
 
 ///|
 pub fn[
   AC : Text,
   AA : Text,
-  ARI : Text,
-  ARO : Text,
   AFO : Text,
   BC,
   BA,
-  BRI,
-  BRO,
   BFO,
   CC : Text,
   CA : Text,
-  CRI : Text,
-  CRO : Text,
   CFO : Text,
 ] compose(
-  first : Compiler[AC, AA, ARI, ARO, AFO, BC, BA, BRI, BRO, BFO],
-  second : Compiler[BC, BA, BRI, BRO, BFO, CC, CA, CRI, CRO, CFO],
-) -> Compiler[AC, AA, ARI, ARO, AFO, CC, CA, CRI, CRO, CFO] {
+  first : Compiler[AC, AA, AFO, BC, BA, BFO],
+  second : Compiler[BC, BA, BFO, CC, CA, CFO],
+) -> Compiler[AC, AA, AFO, CC, CA, CFO] {
   Compiler(
     compile_code=code => (second.compile_code)((first.compile_code)(code)),
     encode_ainput=input => (second.encode_ainput)((first.encode_ainput)(input)),
     encode_rinput=input => (second.encode_rinput)((first.encode_rinput)(input)),
-    decode_routput=output => {
-      (first.decode_routput)((second.decode_routput)(output))
-    },
     decode_foutput=output => {
       (first.decode_foutput)((second.decode_foutput)(output))
     },

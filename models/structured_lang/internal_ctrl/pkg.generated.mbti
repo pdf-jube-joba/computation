@@ -9,7 +9,7 @@ import {
 }
 
 // Values
-pub fn model() -> @definition.Model[Code, @shared.Environment, Unit, String, @shared.Environment, State]
+pub fn model() -> @definition.Model[Code, @shared.Environment, @shared.Environment, State]
 
 pub fn parse_code(String) -> Code raise @utils.Fault
 
@@ -40,9 +40,5 @@ pub(all) enum Stmt {
 pub using @shared {type Environment as Ainput}
 
 pub using @shared {type Environment as Foutput}
-
-pub type Rinput = Unit
-
-pub type Routput = String
 
 // Traits

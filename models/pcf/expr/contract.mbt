@@ -5,12 +5,6 @@ pub type Code = @s.Expr
 pub type Ainput = @s.Inputs
 
 ///|
-pub type Rinput = Unit
-
-///|
-pub type Routput = @s.Output
-
-///|
 pub type Foutput = @utils.Nat
 
 ///|
@@ -28,5 +22,6 @@ pub impl @definition.Render for State with fn render(s) {
   [
     @definition.titled("code", @s.print(s.code)),
     @definition.titled("current", @s.print(s.expr)),
+    @s.render_print_history(s.printed),
   ]
 }

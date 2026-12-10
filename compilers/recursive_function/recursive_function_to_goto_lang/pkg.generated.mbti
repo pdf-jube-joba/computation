@@ -9,7 +9,7 @@ import {
 }
 
 // Values
-pub fn compiler() -> @definition.Compiler[@recursive_function.Func, @recursive_function.Ainput, Unit, Unit, @utils.Nat, @goto_lang.Code, @goto_lang.Environment, Unit, Unit, @goto_lang.Environment]
+pub fn compiler() -> @definition.Compiler[@recursive_function.Func, @recursive_function.Ainput, @utils.Nat, @goto_lang.Code, @goto_lang.Environment, @goto_lang.Environment]
 
 // Errors
 

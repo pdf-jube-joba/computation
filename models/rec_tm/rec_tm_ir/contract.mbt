@@ -12,12 +12,6 @@ pub impl @definition.Text for Code with fn print(value) {
 pub type Ainput = @s.Tape
 
 ///|
-pub type Rinput = Unit
-
-///|
-pub type Routput = Unit
-
-///|
 pub type Foutput = @s.Tape
 
 ///|

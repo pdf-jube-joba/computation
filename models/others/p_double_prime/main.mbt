@@ -56,8 +56,8 @@ fn make(code : Code, input : Configuration) -> State raise @utils.Fault {
 ///|
 fn step(
   s : State,
-  _input : Rinput,
-) -> @definition.Transition[State, Routput, Foutput] raise @utils.Fault {
+  _input : @utils.Nat,
+) -> @definition.Transition[State, Foutput] raise @utils.Fault {
   if s.pc == s.code.instructions.length() {
     return @definition.Halt(NaturalTape::{ value: s.tape, })
   }
@@ -90,7 +90,7 @@ fn step(
       }
     _ => @utils.error("Invalid instruction")
   }
-  @definition.Continue(state, ())
+  @definition.Continue(state)
 }
 
 ///|
@@ -134,14 +134,7 @@ fn render(s : State) -> Array[@definition.Block] {
 }
 
 ///|
-pub fn model() -> @definition.Model[
-  Code,
-  Ainput,
-  Rinput,
-  Routput,
-  Foutput,
-  State,
-] {
+pub fn model() -> @definition.Model[Code, Ainput, Foutput, State] {
   @definition.Model(make=(code, input) => make(code, input), step=(state, input) => {
     step(state, input)
   })

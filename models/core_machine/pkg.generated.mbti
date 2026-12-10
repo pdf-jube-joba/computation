@@ -8,7 +8,7 @@ import {
 }
 
 // Values
-pub fn model() -> @definition.Model[Code, MemoryImage, String, String, MemoryImage, State]
+pub fn model() -> @definition.Model[Code, MemoryImage, MemoryImage, State]
 
 pub fn output(Array[(@utils.Nat, RuntimeValue)]) -> String
 
@@ -109,9 +109,5 @@ pub(all) enum ValueExpr {
 pub type Cond = (ValueExpr, Rel, ValueExpr)
 
 pub type Memory = Array[(@utils.Nat, RuntimeValue)]
-
-pub type Rinput = String
-
-pub type Routput = String
 
 // Traits

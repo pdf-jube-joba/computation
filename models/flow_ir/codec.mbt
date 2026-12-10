@@ -393,6 +393,7 @@ fn[T] decode_id_pairs(
 ///|
 fn encode(s : State) -> Json {
   @utils.object([
+    ("printed", @utils.jarray(s.printed.map(@utils.jstr))),
     ("code", code_json(s.code)),
     ("current_region", @utils.jint(s.current_region)),
     ("current_block", @utils.jint(s.current_block)),
@@ -417,6 +418,7 @@ fn decode(j : Json) -> State raise @utils.Fault {
     "Inconsistent name resolution in snapshot",
   )
   let s = {
+    printed: @utils.snapshot_array(j, "printed").map(@utils.string),
     code,
     resolution,
     current_region: @utils.int(@utils.field(j, "current_region")),

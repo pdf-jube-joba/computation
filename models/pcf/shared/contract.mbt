@@ -45,18 +45,25 @@ pub(all) enum Output {
 }
 
 ///|
-pub impl @definition.Text for Output with fn parse(text) {
-  if text.trim().is_empty() {
-    Silent
-  } else {
-    Printed(@utils.nat(text))
+pub fn record_print(
+  history : Array[@utils.Nat],
+  output : Output,
+) -> Array[@utils.Nat] {
+  match output {
+    Silent => history
+    Printed(n) => [..history, n]
   }
 }
 
 ///|
-pub impl @definition.Text for Output with fn print(value) {
-  match value {
-    Silent => ""
-    Printed(n) => n.to_string()
-  }
+pub fn print_history_json(history : Array[@utils.Nat]) -> Json {
+  @utils.jarray(history.map(n => @utils.jstr(n.to_string())))
+}
+
+///|
+pub fn render_print_history(history : Array[@utils.Nat]) -> @definition.Block {
+  @definition.titled(
+    "printed",
+    @utils.join(history.map(n => n.to_string()), "\n"),
+  )
 }

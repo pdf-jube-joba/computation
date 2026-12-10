@@ -62,18 +62,12 @@ b.2 ~ @v;
 
 ## 一段階ずつ動かす
 
-モデル名は `interaction_combinators`。RInput が空なら、ノード名の辞書順で
-最初の active pair（主ポート同士の接続）を一組だけ簡約する。
-`a b` を入力すればその組を選べる。`b a` でもよい。
-存在しない組や active pair でない組の指定はエラーになり、状態は変わらない。
-
-ROutput は適用した規則名（例：`gamma-delta`）。active pair がなくなった次の step で
-停止し、FOutput に残ったネットを Code と同じ形式で返す。出力のノードと配線は整列する。
+The `interaction_combinators` model uses runtime input as a zero-based index into active pairs sorted by node name. An out-of-range index fails while there are active pairs. A step with no active pairs halts and returns the remaining net in code format, with sorted nodes and wires.
 主ポートから補助ポートへつながるサイクルや、閉じたワイヤが残っていても、
 active pair がなければ停止する。一般のネットの計算は停止するとは限らない。
 
 描画は接続図・次に簡約する組・active pair 一覧・配線表・閉じたワイヤの個数。
-図の赤い辺は、空の RInput で次に選ぶ主ポート間の接続。
+The red edge marks the active pair selected by input `0`.
 ポート0は大きな点で表示する。ノード ID とポート番号は配線表でも確認できる。
 snapshot はネットと簡約回数を保存し、復元時にも配線の整合性を検査する。
 

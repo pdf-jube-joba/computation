@@ -60,7 +60,7 @@ MEM_0[4+4*i]   = payload2
 halt 前に全 static を出力レコードへ書き戻す。decode は count 件を読み、名前順に返す。
 レコード外の作業後のセルは出力として解釈しない。
 
-`encode_rinput` / `decode_routput` は文字列の恒等変換。
+`encode_rinput` passes the natural number through unchanged.
 `input` は対応するターゲットの `input` ステップで入力を読み、`print` は同じバイト列を出力する。
 1ソースステップは複数ターゲットステップになるため、ステップ数や空出力の個数は保存しない。
 入力列を与える実行側は、入力命令の実行に合わせて入力を進める。

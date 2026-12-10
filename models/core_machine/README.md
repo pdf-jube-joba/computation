@@ -247,9 +247,9 @@ slice の構造的等値は作成時刻によらない。addr の `==` は境界
 | --- | --- |
 | `AInput` | `index := value;` の列。メモリ0の初期指定、指定外・他メモリは0 |
 | `FOutput` | 同形式。メモリ0の非0セルのみ、添字の昇順 |
-| `RInput` / `ROutput` | 文字列。`\input p` は `Number.of_bytes(input)` を store、`\print v` は自然数を `Number.to_bytes` で出力 |
+| Runtime input | `\input p` stores the natural number supplied to that step |
 
-`\print` は UTF-8 として不正なバイト列なら `Err`。出力しないステップの `ROutput` は空文字列。
+`\print v` decodes the value as UTF-8 using the existing byte encoding and appends the text to the state. Invalid UTF-8 causes the step to fail.
 
 入出力の値は自然数、`:label`、`MEM_i`、`\slice s b e`、`\addr s i`。slice/addr は再帰的に記述できる。
 重複添字・未宣言ラベル/メモリ・不正な境界は `Err`。空入力は全セル0。

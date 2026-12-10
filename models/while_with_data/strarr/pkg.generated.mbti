@@ -8,7 +8,7 @@ import {
 }
 
 // Values
-pub fn model() -> @definition.Model[Stmt, Environment, Unit, Unit, Environment, State]
+pub fn model() -> @definition.Model[Stmt, Environment, Environment, State]
 
 // Errors
 
@@ -29,8 +29,5 @@ type Stmt
 pub impl @definition.Text for Stmt
 
 // Type aliases
-pub type Rinput = Unit
-
-pub type Routput = Unit
 
 // Traits

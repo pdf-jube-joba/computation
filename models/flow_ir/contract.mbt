@@ -27,12 +27,6 @@ pub impl @definition.Text for Environment with fn print(value) {
 pub type Ainput = Environment
 
 ///|
-pub type Rinput = String
-
-///|
-pub type Routput = String
-
-///|
 pub type Foutput = Environment
 
 ///|

@@ -219,13 +219,13 @@ fn make(code : Stmt, input : Environment) -> State {
 ///|
 fn step(
   s : State,
-  _input : Rinput,
-) -> @definition.Transition[State, Routput, Foutput] raise @utils.Fault {
+  _input : @utils.Nat,
+) -> @definition.Transition[State, Foutput] raise @utils.Fault {
   match s.stmt {
     Nop => @definition.Halt(Environment::{ values: s.env, })
     _ => {
       let (stmt, env) = small(s.stmt, s.env)
-      @definition.Continue({ ..s, stmt, env, }, ())
+      @definition.Continue({ ..s, stmt, env, })
     }
   }
 }
@@ -373,14 +373,7 @@ fn st(s : Stmt) -> String {
 }
 
 ///|
-pub fn model() -> @definition.Model[
-  Code,
-  Ainput,
-  Rinput,
-  Routput,
-  Foutput,
-  State,
-] {
+pub fn model() -> @definition.Model[Code, Ainput, Foutput, State] {
   @definition.Model(make=(code, input) => make(code, input), step=(state, input) => {
     step(state, input)
   })

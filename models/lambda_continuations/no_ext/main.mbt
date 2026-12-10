@@ -193,10 +193,10 @@ fn make(code : Term, input : @pcf.Inputs) -> State {
 ///|
 fn step(
   s : State,
-  _input : Rinput,
-) -> @definition.Transition[State, Routput, Foutput] raise @utils.Fault {
+  _input : @utils.Nat,
+) -> @definition.Transition[State, Foutput] raise @utils.Fault {
   match reduce(s.current) {
-    Some(current) => @definition.Continue({ ..s, current, }, ())
+    Some(current) => @definition.Continue({ ..s, current, })
     None => {
       @utils.require(is_value(s.current), "stuck term: " + pretty(s.current))
       @definition.Halt(s.current)
@@ -218,14 +218,7 @@ fn decode(j : Json) -> State raise @utils.Fault {
 }
 
 ///|
-pub fn model() -> @definition.Model[
-  Code,
-  Ainput,
-  Rinput,
-  Routput,
-  Foutput,
-  State,
-] {
+pub fn model() -> @definition.Model[Code, Ainput, Foutput, State] {
   @definition.Model(make=(code, input) => make(code, input), step=(state, input) => {
     step(state, input)
   })

@@ -1,5 +1,6 @@
 ///|
 struct State {
+  printed : Array[@utils.Nat]
   code : @s.Expr
   expr : @s.Expr
 }
@@ -63,14 +64,14 @@ fn small(e : @s.Expr) -> (@s.Expr, @s.Output) raise @utils.Fault {
 
 ///|
 fn make(code : @s.Expr, input : @s.Inputs) -> State {
-  { code, expr: @s.apply_inputs(code, input.values), }
+  { code, expr: @s.apply_inputs(code, input.values), printed: [], }
 }
 
 ///|
 fn step(
   s : State,
-  _input : Rinput,
-) -> @definition.Transition[State, Routput, Foutput] raise @utils.Fault {
+  _input : @utils.Nat,
+) -> @definition.Transition[State, Foutput] raise @utils.Fault {
   if @s.is_value(s.expr) {
     match s.expr {
       @s.Nat(n) => @definition.Halt(n)
@@ -78,32 +79,34 @@ fn step(
     }
   } else {
     let (expr, out) = small(s.expr)
-    @definition.Continue({ ..s, expr, }, out)
+    @definition.Continue({
+      ..s,
+      expr,
+      printed: @s.record_print(s.printed, out),
+    })
   }
 }
 
 ///|
 fn encode(s : State) -> Json {
-  @utils.object([("code", @s.expr_json(s.code)), ("expr", @s.expr_json(s.expr))])
+  @utils.object([
+    ("code", @s.expr_json(s.code)),
+    ("expr", @s.expr_json(s.expr)),
+    ("printed", @s.print_history_json(s.printed)),
+  ])
 }
 
 ///|
 fn decode(j : Json) -> State raise @utils.Fault {
   {
+    printed: @utils.snapshot_array(j, "printed").map(@utils.json_nat),
     code: @s.decode_expr(@utils.field(j, "code")),
     expr: @s.decode_expr(@utils.field(j, "expr")),
   }
 }
 
 ///|
-pub fn model() -> @definition.Model[
-  Code,
-  Ainput,
-  Rinput,
-  Routput,
-  Foutput,
-  State,
-] {
+pub fn model() -> @definition.Model[Code, Ainput, Foutput, State] {
   @definition.Model(make=(code, input) => make(code, input), step=(state, input) => {
     step(state, input)
   })

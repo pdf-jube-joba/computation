@@ -487,20 +487,15 @@ pub fn compile(f : @source.Func) -> @ir.Code raise @utils.Fault {
 pub fn compiler() -> @definition.Compiler[
   @source.Code,
   @source.Ainput,
-  @source.Rinput,
-  @source.Routput,
   @source.Foutput,
   @ir.Code,
   @ir.Ainput,
-  @ir.Rinput,
-  @ir.Routput,
   @ir.Foutput,
 ] {
   @definition.Compiler(
     compile_code=compile,
     encode_ainput=input => @encoding.encode_tuple(input.values),
     encode_rinput=input => input,
-    decode_routput=output => output,
     decode_foutput=@encoding.decode_number,
   )
 }

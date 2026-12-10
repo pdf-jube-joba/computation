@@ -24,8 +24,7 @@
 モデル名は `brainfuck`。Code は Brainfuck のプログラム。
 AInput は `[72, 105]` のようなバイト値のリストで、空文字列は `[]` と同じ。
 文字コードに依存せず、0 や 255 も入出力できるように数値で指定する。
-RInput は空文字列。`.` の step の ROutput に出力したバイト値を返し、
-ほかの命令では空文字列を返す。FOutput は、それまでに出力したバイト列全体。
+Runtime input is ignored. Each `.` appends a byte to the output stored in the state. The final output contains all emitted bytes.
 例えば `[72, 105]` は ASCII の `Hi` に対応する。
 
 入力が尽きるまで読み書きする例：

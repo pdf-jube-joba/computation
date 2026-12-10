@@ -27,12 +27,6 @@ pub impl @definition.Text for Ainput with fn print(value) {
 pub type Code = Func
 
 ///|
-pub type Rinput = Unit
-
-///|
-pub type Routput = Unit
-
-///|
 pub type Foutput = @utils.Nat
 
 ///|

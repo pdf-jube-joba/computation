@@ -117,13 +117,13 @@ fn output(env : Environment) -> String {
 ///|
 fn step(
   s : State,
-  input : Rinput,
-) -> @definition.Transition[State, Routput, Foutput] raise @utils.Fault {
+  input : @utils.Nat,
+) -> @definition.Transition[State, Foutput] raise @utils.Fault {
   @utils.require(
-    input < s.workers.length().reinterpret_as_uint(),
+    input < @utils.nint(s.workers.length().reinterpret_as_uint()),
     "agent " + input.to_string() + " out of range",
   )
-  let agent = input.reinterpret_as_int()
+  let agent = input.to_int()
   let workers = s.workers.copy()
   let tasks = s.tasks.copy()
   let s = { ..s, workers, tasks, }
@@ -134,10 +134,7 @@ fn step(
       } else {
         let id = s.queue[0]
         workers[agent] = Some(id)
-        @definition.Continue(
-          { ..s, queue: s.queue[1:].to_owned(), },
-          "agent \{agent}: dequeue task \{id}",
-        )
+        @definition.Continue({ ..s, queue: s.queue[1:].to_owned(), })
       }
     Some(id) => {
       @utils.require(
@@ -147,17 +144,14 @@ fn step(
       let frames = tasks[id]
       if frames.is_empty() {
         workers[agent] = None
-        return @definition.Continue(s, "agent \{agent}: release task \{id}")
+        return @definition.Continue(s)
       }
       let frame = frames[0]
       let rest = frames[1:].to_owned()
       let f = find_function(s.code, frame.function_name)
       if frame.pc == f.body.length() {
         tasks[id] = rest
-        return @definition.Continue(
-          s,
-          "agent \{agent}: return from " + frame.function_name,
-        )
+        return @definition.Continue(s)
       }
       @utils.require(
         frame.pc >= 0 && frame.pc < f.body.length(),
@@ -232,7 +226,7 @@ fn step(
           { ..s, queue, }
         }
       }
-      @definition.Continue(next, "agent \{agent}: " + stext(stmt))
+      @definition.Continue(next)
     }
   }
 }
@@ -410,14 +404,7 @@ fn render(s : State) -> Array[@definition.Block] {
 }
 
 ///|
-pub fn model() -> @definition.Model[
-  Code,
-  Ainput,
-  Rinput,
-  Routput,
-  Foutput,
-  State,
-] {
+pub fn model() -> @definition.Model[Code, Ainput, Foutput, State] {
   @definition.Model(make=(code, input) => make(code, input), step=(state, input) => {
     step(state, input)
   })

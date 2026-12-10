@@ -155,20 +155,15 @@ pub fn compile(program : @i.Code) -> @j.Code raise @utils.Fault {
 pub fn compiler() -> @definition.Compiler[
   @i.Code,
   @i.Ainput,
-  @i.Rinput,
-  @i.Routput,
   @i.Foutput,
   @j.Code,
   @j.Ainput,
-  @j.Rinput,
-  @j.Routput,
   @j.Foutput,
 ] {
   @definition.Compiler(
     compile_code=compile,
     encode_ainput=input => input,
     encode_rinput=input => input,
-    decode_routput=output => output,
     decode_foutput=output => output,
   )
 }

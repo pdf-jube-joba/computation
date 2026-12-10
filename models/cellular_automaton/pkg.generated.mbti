@@ -8,9 +8,9 @@ import {
 }
 
 // Values
-pub fn life_model() -> @definition.Model[Unit, Grid, Unit, Grid, Unit, Life]
+pub fn life_model() -> @definition.Model[Unit, Grid, Unit, Life]
 
-pub fn model() -> @definition.Model[Rule, Row, Unit, Row, Unit, Elementary]
+pub fn model() -> @definition.Model[Rule, Row, Unit, Elementary]
 
 // Errors
 

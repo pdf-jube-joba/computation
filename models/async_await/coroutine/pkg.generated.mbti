@@ -8,7 +8,7 @@ import {
 }
 
 // Values
-pub fn model() -> @definition.Model[Program, UInt32, UInt32, String, Environment, State]
+pub fn model() -> @definition.Model[Program, UInt32, Environment, State]
 
 // Errors
 
@@ -27,9 +27,5 @@ pub impl @definition.Snapshot for State
 
 // Type aliases
 pub type Ainput = UInt32
-
-pub type Rinput = UInt32
-
-pub type Routput = String
 
 // Traits

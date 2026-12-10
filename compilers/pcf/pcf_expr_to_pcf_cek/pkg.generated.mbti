@@ -8,7 +8,7 @@ import {
 }
 
 // Values
-pub fn compiler() -> @definition.Compiler[@shared.Expr, @shared.Inputs, Unit, @shared.Output, @utils.Nat, @shared.Expr, @shared.Inputs, Unit, @shared.Output, @utils.Nat]
+pub fn compiler() -> @definition.Compiler[@shared.Expr, @shared.Inputs, @utils.Nat, @shared.Expr, @shared.Inputs, @utils.Nat]
 
 // Errors
 

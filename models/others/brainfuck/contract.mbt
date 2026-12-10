@@ -33,34 +33,6 @@ pub impl @definition.Text for ByteArray with fn print(value) {
 pub type Ainput = ByteArray
 
 ///|
-pub type Rinput = Unit
-
-///|
-pub(all) enum Routput {
-  Silent
-  Wrote(Byte)
-}
-
-///|
-pub impl @definition.Text for Routput with fn parse(text) {
-  if text.trim().is_empty() {
-    Silent
-  } else {
-    let value = @utils.unsigned(text)
-    @utils.require(value <= 255U, "Expected a byte (0..255)")
-    Wrote(value.to_byte())
-  }
-}
-
-///|
-pub impl @definition.Text for Routput with fn print(value) {
-  match value {
-    Silent => ""
-    Wrote(value) => value.to_int().to_string()
-  }
-}
-
-///|
 pub type Foutput = ByteArray
 
 ///|

@@ -88,5 +88,5 @@ compiler の話としては、式があるのをどうするかが面白い？
   - `compile`: `WhileCode -> FlowIrCode`
   - `encode_ainput`: `Var -> N` を static map へ写像
   - `decode_foutput`: static map から `Var -> N` を復元
-  - `encode_rinput` / `decode_routput` は `()` 同士の恒等写像
+  - `encode_rinput` maps every runtime input to `0`.
 - 正しさ確認は、`\while` の最終環境と `flow_ir` 実行後 decode 結果の一致で行う。

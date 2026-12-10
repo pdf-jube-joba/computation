@@ -9,7 +9,7 @@ import {
 }
 
 // Values
-pub fn model() -> @definition.Model[Code, @expr_lang.Environment, Unit, Unit, @expr_lang.Environment, State]
+pub fn model() -> @definition.Model[Code, @expr_lang.Environment, @expr_lang.Environment, State]
 
 // Errors
 

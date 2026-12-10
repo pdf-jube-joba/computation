@@ -12,7 +12,7 @@ import {
 // Values
 pub fn compile(@recursive_function.Func) -> @rec_tm_ir.Code raise @utils.Fault
 
-pub fn compiler() -> @definition.Compiler[@recursive_function.Func, @recursive_function.Ainput, Unit, Unit, @utils.Nat, @rec_tm_ir.Code, @shared.Tape, Unit, Unit, @shared.Tape]
+pub fn compiler() -> @definition.Compiler[@recursive_function.Func, @recursive_function.Ainput, @utils.Nat, @rec_tm_ir.Code, @shared.Tape, @shared.Tape]
 
 // Errors
 

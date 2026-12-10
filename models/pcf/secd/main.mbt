@@ -35,6 +35,7 @@ priv struct DumpFrame {
 
 ///|
 struct State {
+  printed : Array[@utils.Nat]
   code : Array[Instr]
   stack : Array[Value]
   env : Env
@@ -239,7 +240,7 @@ fn make(program : Code, input : @s.Inputs) -> State {
     control.push(PushNat(n))
     control.push(Ap)
   }
-  { code, control, stack: [], env: [], dump: [], }
+  { code, control, stack: [], env: [], dump: [], printed: [], }
 }
 
 ///|
@@ -327,8 +328,8 @@ fn step_once(s : State) -> (State, @s.Output) raise @utils.Fault {
 ///|
 fn step(
   s : State,
-  _input : Rinput,
-) -> @definition.Transition[State, Routput, Foutput] raise @utils.Fault {
+  _input : @utils.Nat,
+) -> @definition.Transition[State, Foutput] raise @utils.Fault {
   if s.control.is_empty() && s.dump.is_empty() {
     @utils.require(!s.stack.is_empty(), "empty stack at halt")
     match s.stack[0] {
@@ -337,7 +338,10 @@ fn step(
     }
   } else {
     let (next, out) = step_once(s)
-    @definition.Continue(next, out)
+    @definition.Continue({
+      ..next,
+      printed: @s.record_print(next.printed, out),
+    })
   }
 }
 
@@ -367,12 +371,14 @@ fn encode(s : State) -> Json {
     ("env", env_json(s.env)),
     ("control", @utils.jarray(s.control.map(instr_snapshot_json))),
     ("dump", @utils.jarray(s.dump.map(frame_json))),
+    ("printed", @s.print_history_json(s.printed)),
   ])
 }
 
 ///|
 fn decode(j : Json) -> State raise @utils.Fault {
   {
+    printed: @utils.snapshot_array(j, "printed").map(@utils.json_nat),
     code: @utils.array(@utils.field(j, "code")).map(decode_instr),
     stack: @utils.array(@utils.field(j, "stack")).map(decode_value),
     env: decode_env(@utils.field(j, "env")),
@@ -394,6 +400,7 @@ fn render_env(env : Env) -> @definition.Block {
 fn render(s : State) -> Array[@definition.Block] {
   [
     @definition.titled("code", print_code(s.code)),
+    @s.render_print_history(s.printed),
     @definition.text_table("status", ["field", "value"], [
       [
         "next",
@@ -432,14 +439,7 @@ fn render(s : State) -> Array[@definition.Block] {
 }
 
 ///|
-pub fn model() -> @definition.Model[
-  Code,
-  Ainput,
-  Rinput,
-  Routput,
-  Foutput,
-  State,
-] {
+pub fn model() -> @definition.Model[Code, Ainput, Foutput, State] {
   @definition.Model(make=(code, input) => make(code, input), step=(state, input) => {
     step(state, input)
   })

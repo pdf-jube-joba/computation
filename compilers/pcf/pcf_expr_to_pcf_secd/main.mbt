@@ -47,20 +47,15 @@ pub fn compile(e : @s.Expr) -> Array[@target.Instr] raise @utils.Fault {
 pub fn compiler() -> @definition.Compiler[
   @s.Expr,
   @s.Inputs,
-  Unit,
-  @s.Output,
   @utils.Nat,
   @target.Code,
   @target.Ainput,
-  @target.Rinput,
-  @target.Routput,
   @target.Foutput,
 ] {
   @definition.Compiler(
     compile_code=code => { instructions: compile(code), },
     encode_ainput=input => input,
     encode_rinput=input => input,
-    decode_routput=output => output,
     decode_foutput=output => output,
   )
 }

@@ -12,12 +12,6 @@ pub impl @definition.Text for Code with fn parse(text) {
 pub type Ainput = @machine.Image
 
 ///|
-pub type Rinput = Unit
-
-///|
-pub type Routput = Unit
-
-///|
 pub type Foutput = @machine.Image
 
 ///|

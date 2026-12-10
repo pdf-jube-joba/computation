@@ -1,31 +1,3 @@
-## example counter
+## Example counter
 
-これは example です。
-- create を押すと入力した数字のままが生成されます。
-- `\inc` が rinput に入っている状態で step を押すと数字が上がっていきます。
-- `\dec` が rinput に入っている状態で step を押すと数字が上がっていきます。
-- 10 を超えると、最終的な出力 End が表示されます。
-
-code:
-
-```text
-3
-```
-
-rinput:
-
-```text
-\inc
-```
-
-code:
-
-```text
-7
-```
-
-rinput:
-
-```text
-\dec
-```
+Create the counter with a starting value such as `3`. Step with runtime input `0` to increment or `1` to decrement. An increment that reaches 10 halts the counter. The rendered state shows its current value.

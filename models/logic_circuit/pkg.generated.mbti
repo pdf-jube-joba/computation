@@ -8,7 +8,7 @@ import {
 }
 
 // Values
-pub fn model() -> @definition.Model[Circuit, Unit, Signals, Signals, Unit, Circuit]
+pub fn model() -> @definition.Model[Circuit, Unit, Unit, Circuit]
 
 // Errors
 
@@ -18,11 +18,6 @@ type Circuit
 pub impl @definition.Render for Circuit
 pub impl @definition.Snapshot for Circuit
 pub impl @definition.Text for Circuit
-
-#alias(Rinput)
-#alias(Routput)
-type Signals
-pub impl @definition.Text for Signals
 
 // Type aliases
 pub type Ainput = Unit

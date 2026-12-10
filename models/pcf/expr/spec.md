@@ -1,8 +1,7 @@
 [[Model]]
 [[Compiler]]
 
-これから以下をコンパイル云々ができるようにしていきたいが、
-コンパイル前後で `ROutput` 出力の順序が保たれているかどうかは気にするが、その step 数は気にしない。
+Compilation preserves the order of printed values and may change the number of steps.
 
 ## 構文
 \[
@@ -27,7 +26,7 @@
 
 ## 意味論
 reduction の列で意味論が定義できる。
-値渡しにして、 \(\T{\textbackslash print} \N\) は `ROutput` に表示しつつ \(\T{\textbackslash unit}\) を返す。
+Evaluation is call by value. `\print n` appends `n` to the state’s print history and returns `\unit`.
 - if では分岐判定部分を簡約して、値が得られたらそのまま適用する。分岐先は簡約しない。
 - これとは逆に、 `&&` は strict である。
 - 関数適用だけ違って、関数部分も引数部分も値にすること。

@@ -10,7 +10,7 @@ import {
 // Values
 pub fn arity(Func) -> Int32
 
-pub fn model() -> @definition.Model[Func, Ainput, Unit, Unit, @utils.Nat, State]
+pub fn model() -> @definition.Model[Func, Ainput, @utils.Nat, State]
 
 pub fn parse_code(String) -> Func raise @utils.Fault
 
@@ -45,9 +45,5 @@ pub impl @definition.Snapshot for State
 
 // Type aliases
 pub using @utils {type Nat as Foutput}
-
-pub type Rinput = Unit
-
-pub type Routput = Unit
 
 // Traits

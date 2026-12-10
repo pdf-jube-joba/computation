@@ -234,9 +234,9 @@ fn redexes(t : Term) -> Array[Term] {
 ///|
 fn step(
   t : Term,
-  input : Rinput,
-) -> @definition.Transition[Term, Routput, Foutput] raise @utils.Fault {
-  let index : Ref[UInt32] = { val: input, }
+  input : @utils.Nat,
+) -> @definition.Transition[Term, Foutput] raise @utils.Fault {
+  let index : Ref[@utils.Nat] = { val: input, }
   let done : Ref[Bool] = { val: false, }
   let next : Ref[Int32] = { val: max_id(t) + 1, }
   fn visit(t : Term) -> Term {
@@ -249,14 +249,14 @@ fn step(
       App(a, b) => {
         match a {
           Abs(_, _) => {
-            if index.val == 0 {
+            if index.val.is_zero() {
               done.val = true
               match freshen_bound(a, next) {
                 Abs(v, body) => return substitute(body, v.id, b)
                 _ => ()
               }
             }
-            index.val -= 1
+            index.val = @utils.pred(index.val)
           }
           _ => ()
         }
@@ -270,7 +270,7 @@ fn step(
   if redexes(t).is_empty() {
     @definition.Halt(t)
   } else {
-    @definition.Continue(t, ())
+    @definition.Continue(t)
   }
 }
 
@@ -409,14 +409,7 @@ fn decode(j : Json) -> Term raise @utils.Fault {
 }
 
 ///|
-pub fn model() -> @definition.Model[
-  Code,
-  Ainput,
-  Rinput,
-  Routput,
-  Foutput,
-  Term,
-] {
+pub fn model() -> @definition.Model[Code, Ainput, Foutput, Term] {
   @definition.Model(make=(code, input) => make(code, input), step=(state, input) => {
     step(state, input)
   })

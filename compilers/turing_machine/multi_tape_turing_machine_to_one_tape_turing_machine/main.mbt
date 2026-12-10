@@ -190,20 +190,15 @@ fn compile(d : @tm.Definition) -> @tm.Definition raise @utils.Fault {
 pub fn compiler() -> @definition.Compiler[
   @tm.MultiCode,
   @tm.Tapes,
-  Unit,
-  Unit,
   @tm.Tapes,
   @tm.Code,
   @tm.Ainput,
-  @tm.Rinput,
-  @tm.Routput,
   @tm.Foutput,
 ] {
   @definition.Compiler(
     compile_code=code => compile(code.definition),
     encode_ainput=encode_input,
     encode_rinput=input => input,
-    decode_routput=output => output,
     decode_foutput=decode_output,
   )
 }

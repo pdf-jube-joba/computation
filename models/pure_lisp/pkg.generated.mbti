@@ -8,7 +8,7 @@ import {
 }
 
 // Values
-pub fn model() -> @definition.Model[Sexp, Unit, Unit, Unit, Sexp, State]
+pub fn model() -> @definition.Model[Sexp, Unit, Sexp, State]
 
 // Errors
 
@@ -25,9 +25,5 @@ pub impl @definition.Snapshot for State
 
 // Type aliases
 pub type Ainput = Unit
-
-pub type Rinput = Unit
-
-pub type Routput = Unit
 
 // Traits

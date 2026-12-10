@@ -111,6 +111,8 @@ pub fn require(Bool, String) -> Unit raise Fault
 
 pub fn scalar(String) -> String raise Fault
 
+pub fn snapshot_array(@json.Json, String) -> Array[@json.Json] raise Fault
+
 pub fn string(@json.Json) -> String raise Fault
 
 pub fn sub(Nat, Nat) -> Nat

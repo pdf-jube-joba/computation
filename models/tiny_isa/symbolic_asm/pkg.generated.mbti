@@ -9,7 +9,7 @@ import {
 }
 
 // Values
-pub fn model() -> @definition.Model[Code, @shared.Image, Unit, Unit, @shared.Image, State]
+pub fn model() -> @definition.Model[Code, @shared.Image, @shared.Image, State]
 
 // Errors
 
@@ -25,9 +25,5 @@ pub impl @definition.Snapshot for State
 pub using @shared {type Image as Ainput}
 
 pub using @shared {type Image as Foutput}
-
-pub type Rinput = Unit
-
-pub type Routput = Unit
 
 // Traits

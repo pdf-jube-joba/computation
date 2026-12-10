@@ -1,8 +1,8 @@
 ///|
 fn run_to_halt(session : @runtime.Session) -> String raise {
   for _ in 0..<50 {
-    let outcome = session.step("")
-    if outcome != "{\"kind\":\"continue\",\"routput\":\"\"}" {
+    let outcome = session.step("0")
+    if outcome != "{\"kind\":\"continue\"}" {
       return outcome
     }
   }
@@ -35,7 +35,7 @@ test "a snapshot preserves the jump destination and grouped expressions" {
     #|\goto 2; out := 999;
     #|out := (\if x < 2 \then 3 \else 4) + (\if x = 1 \then 5 \else 6);
   session.make(code, "x = 1")
-  ignore(session.step(""))
+  ignore(session.step("0"))
   let snapshot = session.snapshot()
   let expected = "{\"kind\":\"halt\",\"foutput\":\"x = 1\\nout = 8\\n\"}"
   assert_eq(run_to_halt(session), expected)
@@ -57,4 +57,22 @@ test "jump destinations are natural-number literals" {
   }
   session.make("\\goto 99999999999999999999999", "")
   assert_eq(run_to_halt(session), "{\"kind\":\"halt\",\"foutput\":\"\"}")
+}
+
+///|
+test "runtime input is an arbitrary-precision natural number" {
+  let session = @runtime.session(@goto_expr_lang.model())
+  session.make("\\goto 0;", "")
+  let before = session.snapshot()
+  for input in ["", "-1", "1.5", "abc"] {
+    let rejected = try {
+      ignore(session.step(input))
+      false
+    } catch {
+      _ => true
+    }
+    assert_true(rejected)
+    assert_eq(session.snapshot(), before)
+  }
+  assert_eq(session.step("18446744073709551616"), "{\"kind\":\"continue\"}")
 }

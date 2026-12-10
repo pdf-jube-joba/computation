@@ -143,60 +143,10 @@ fn parse_code(text : String) -> Circuit raise @utils.Fault {
 }
 
 ///|
-fn read_signal(text : String) -> Signal raise @utils.Fault {
-  let p = @utils.create(text)
-  let result = []
-  if p.eof() {
-    return result
-  }
-  while true {
-    let start = p.offset()
-    let owner = if p.eat('@') {
-      External(p.ident())
-    } else if p.eat('$') {
-      Instance(p.integer())
-    } else {
-      Internal(p.ident())
-    }
-    let owner_end = start + owner_text(owner).length()
-    @utils.require(p.offset() == owner_end, "Expected contiguous endpoint.PIN")
-    p.expect('.')
-    @utils.require(
-      p.offset() == owner_end + 1,
-      "Expected contiguous endpoint.PIN",
-    )
-    let pin = p.ident()
-    p.expect('=')
-    let value = if p.eat_keyword("true") {
-      true
-    } else {
-      p.expect_keyword("false")
-      false
-    }
-    result.push(((owner, pin), value))
-    if !p.eat(',') {
-      break
-    }
-  }
-  p.finish()
-  result
-}
-
-///|
 fn bool_text(value : Bool) -> String {
   if value {
     "\\true"
   } else {
     "\\false"
   }
-}
-
-///|
-fn signal_text(signal : Signal) -> String {
-  @utils.join(
-    signal.map(entry => {
-      owner_text(entry.0.0) + "." + entry.0.1 + "=" + bool_text(entry.1)
-    }),
-    ", ",
-  )
 }

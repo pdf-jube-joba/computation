@@ -17,7 +17,7 @@ pub fn freshen_bound(Term, @ref.Ref[Int32]) -> Term
 
 pub fn max_id(Term) -> Int32
 
-pub fn model() -> @definition.Model[Term, Ainput, UInt32, Unit, Term, Term]
+pub fn model() -> @definition.Model[Term, Ainput, Term, Term]
 
 pub fn parse_code(String) -> Term raise @utils.Fault
 
@@ -50,8 +50,5 @@ pub(all) struct Variable {
 }
 
 // Type aliases
-pub type Rinput = UInt32
-
-pub type Routput = Unit
 
 // Traits

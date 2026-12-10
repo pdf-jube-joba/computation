@@ -138,13 +138,9 @@ fn compile_into(
 pub fn compiler() -> @definition.Compiler[
   @source.Code,
   @source.Ainput,
-  @source.Rinput,
-  @source.Routput,
   @source.Foutput,
   @target.Code,
   @target.Ainput,
-  @target.Rinput,
-  @target.Routput,
   @target.Foutput,
 ] {
   @definition.Compiler(
@@ -176,7 +172,6 @@ pub fn compiler() -> @definition.Compiler[
       values: input.values.mapi((i, n) => ("x" + i.to_string(), n)),
     },
     encode_rinput=input => input,
-    decode_routput=output => output,
     decode_foutput=output => {
       let result : Ref[@utils.Nat] = { val: @utils.zero(), }
       for (name, n) in output.values {

@@ -8,7 +8,7 @@ import {
 }
 
 // Values
-pub fn model() -> @definition.Model[Code, Environment, Unit, Unit, Environment, State]
+pub fn model() -> @definition.Model[Code, Environment, Environment, State]
 
 // Errors
 
@@ -38,8 +38,5 @@ pub impl @definition.Render for State
 pub impl @definition.Snapshot for State
 
 // Type aliases
-pub type Rinput = Unit
-
-pub type Routput = Unit
 
 // Traits

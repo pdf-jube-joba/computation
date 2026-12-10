@@ -41,7 +41,7 @@ AInput の一行目は `m`、二行目は `左側|現在のセル|右側` のテ
 AInput が空なら `2` と `|0|` を使う。
 値がアルファベットの範囲外ならエラー。
 
-RInput・ROutput は空文字列。FOutput は終了時のテープで、ヘッド位置を `|` で示す。
+Runtime input is ignored. The final output is the tape at termination, with `|` marking the head position.
 一回の step で `R`、`λ`、開き括弧の判定、閉じ括弧の判定のいずれかを実行する。
 開き括弧で 0 なら対応する閉じ括弧の次へ進み、閉じ括弧で非 0 なら本体の先頭へ戻る。
 全命令を終えた次の step で停止する。

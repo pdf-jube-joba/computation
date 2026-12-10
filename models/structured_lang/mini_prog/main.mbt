@@ -35,11 +35,11 @@ fn make(code : Code, input : Ainput) -> State raise @utils.Fault {
 ///|
 fn step(
   s : State,
-  _input : Rinput,
-) -> @definition.Transition[State, Routput, Foutput] raise @utils.Fault {
+  _input : @utils.Nat,
+) -> @definition.Transition[State, Foutput] raise @utils.Fault {
   match s.exec {
-    Eval(st) => @definition.Continue(step_eval(s, st), ())
-    Ctrl(c) => @definition.Continue(step_ctrl(s, c), ())
+    Eval(st) => @definition.Continue(step_eval(s, st))
+    Ctrl(c) => @definition.Continue(step_ctrl(s, c))
     Ret(values) =>
       if s.fn_k.is_empty() {
         @utils.require(
@@ -51,7 +51,7 @@ fn step(
           _ => @utils.error("main must return a natural number")
         }
       } else {
-        @definition.Continue(step_ret(s, values), ())
+        @definition.Continue(step_ret(s, values))
       }
   }
 }
@@ -118,14 +118,7 @@ fn decode(j : Json) -> State raise @utils.Fault {
 }
 
 ///|
-pub fn model() -> @definition.Model[
-  Code,
-  Ainput,
-  Rinput,
-  Routput,
-  Foutput,
-  State,
-] {
+pub fn model() -> @definition.Model[Code, Ainput, Foutput, State] {
   @definition.Model(make=(code, input) => make(code, input), step=(state, input) => {
     step(state, input)
   })
