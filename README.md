@@ -27,8 +27,8 @@ Use `make` to run both stages or `make web` to convert existing Components. The 
 | 関数 | 動作 |
 | --- | --- |
 | `make(code, ainput)` | プログラムと初期入力を解析し、状態を作る |
-| `choice-count()` | Return the number of available actions as an unsigned 64-bit integer |
-| `step(index)` | Execute the action at the given zero-based unsigned 64-bit index and return a JSON result |
+| `choice-count()` | u64 で可能な遷移先の数を返す |
+| `step(index)` | u64 を指定して遷移先を指定（`choice-count()` 未満であるべき）すると、 JSON で結果が返ってくる（形は後述） |
 | `snapshot()` | 現在の状態を文字列として返す |
 | `restore(snapshot)` | 保存した状態を復元する |
 | `render(snapshot)` | 渡された状態を描画用 JSON 文字列にする |
