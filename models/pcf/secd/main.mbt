@@ -3,7 +3,6 @@ pub(all) enum Instr {
   PushNat(@utils.Nat)
   PushBool(Bool)
   PushUnit
-  Print(@utils.Nat)
   Acc(String)
   MkCls(String, Array[Instr])
   MkRec(String, String, Array[Instr])
@@ -35,7 +34,6 @@ priv struct DumpFrame {
 
 ///|
 struct State {
-  printed : Array[@utils.Nat]
   code : Array[Instr]
   stack : Array[Value]
   env : Env
@@ -54,7 +52,6 @@ pub fn instr_json(i : Instr) -> Json {
     PushNat(n) => @utils.object([("PushNat", nat_json(n))])
     PushBool(b) => @utils.object([("PushBool", @utils.jbool(b))])
     PushUnit => @utils.jstr("PushUnit")
-    Print(n) => @utils.object([("Print", nat_json(n))])
     Acc(x) => @utils.object([("Acc", @utils.jstr(x))])
     MkCls(x, c) =>
       @utils.object([
@@ -131,7 +128,6 @@ pub fn parse_instr(j : Json) -> Instr raise @utils.Fault {
       match key {
         "PushNat" => PushNat(@utils.json_nat(value))
         "PushBool" => PushBool(@utils.boolean(value))
-        "Print" => Print(@utils.json_nat(value))
         "Acc" => Acc(@utils.identifier(@utils.string(value)))
         "MkCls" =>
           MkCls(
@@ -240,19 +236,18 @@ fn make(program : Code, input : @s.Inputs) -> State {
     control.push(PushNat(n))
     control.push(Ap)
   }
-  { code, control, stack: [], env: [], dump: [], printed: [], }
+  { code, control, stack: [], env: [], dump: [], }
 }
 
 ///|
-fn step_once(s : State) -> (State, @s.Output) raise @utils.Fault {
+fn step_once(s : State) -> State raise @utils.Fault {
   @utils.require(!s.control.is_empty(), "no instruction to execute")
   let i = s.control[0]
   let s = { ..s, control: s.control[1:].to_owned(), }
-  let next = match i {
+  match i {
     PushNat(n) => { ..s, stack: push(VNat(n), s.stack), }
     PushBool(b) => { ..s, stack: push(VBool(b), s.stack), }
     PushUnit => { ..s, stack: push(VUnit, s.stack), }
-    Print(n) => return ({ ..s, stack: push(VUnit, s.stack), }, @s.Printed(n))
     Acc(x) => {
       let v = match @utils.env_get(s.env, x) {
         Some(v) => v
@@ -322,7 +317,6 @@ fn step_once(s : State) -> (State, @s.Output) raise @utils.Fault {
       { ..s, stack: s.stack[1:].to_owned(), control: c, }
     }
   }
-  (next, @s.Silent)
 }
 
 ///|
@@ -337,11 +331,7 @@ fn step(
       _ => @utils.error("final value is not a natural number")
     }
   } else {
-    let (next, out) = step_once(s)
-    @definition.Continue({
-      ..next,
-      printed: @s.record_print(next.printed, out),
-    })
+    @definition.Continue(step_once(s))
   }
 }
 
@@ -371,14 +361,12 @@ fn encode(s : State) -> Json {
     ("env", env_json(s.env)),
     ("control", @utils.jarray(s.control.map(instr_snapshot_json))),
     ("dump", @utils.jarray(s.dump.map(frame_json))),
-    ("printed", @s.print_history_json(s.printed)),
   ])
 }
 
 ///|
 fn decode(j : Json) -> State raise @utils.Fault {
   {
-    printed: @utils.snapshot_array(j, "printed").map(@utils.json_nat),
     code: @utils.array(@utils.field(j, "code")).map(decode_instr),
     stack: @utils.array(@utils.field(j, "stack")).map(decode_value),
     env: decode_env(@utils.field(j, "env")),
@@ -400,7 +388,6 @@ fn render_env(env : Env) -> @definition.Block {
 fn render(s : State) -> Array[@definition.Block] {
   [
     @definition.titled("code", print_code(s.code)),
-    @s.render_print_history(s.printed),
     @definition.text_table("status", ["field", "value"], [
       [
         "next",

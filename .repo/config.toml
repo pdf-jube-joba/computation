@@ -9,7 +9,7 @@ info_url_prefix = "/.info"
 [[plugin]]
 name = "build-wasm"
 runner = "command"
-command = ["sh", "-c", "bash ./scripts/build-components.sh && node ./scripts/build.mjs --target=web"]
+command = ["make"]
 allow = ["me"]
 source = "target/web/"
 

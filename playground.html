@@ -132,7 +132,7 @@
           <select id="operation">
             <option value="compileCode">Compile code</option>
             <option value="encodeAinput">Encode initial input</option>
-            <option value="encodeRinput">Encode runtime input</option>
+            <option value="encodeRinput">Encode step choice</option>
             <option value="decodeFoutput">Decode final output</option>
           </select>
         </label>
@@ -154,7 +154,7 @@
       <div class="stack">
         <div class="panel">
           <h2>Input and execution</h2>
-          <label>Runtime input<input id="rinput" type="text" inputmode="numeric" value="0"></label>
+          <label>Step choice<input id="rinput" type="text" inputmode="numeric" value="0"></label>
           <div class="actions">
             <button id="step" class="primary" type="button" disabled>Step</button>
             <label>Steps<input id="limit" type="number" min="1" max="100000" step="1" value="100"></label>
@@ -276,12 +276,11 @@ async function loadSelected() {
   if (!entry) { loading = false; updateControls(); return; }
   report(`Loading ${entry.name}…`);
   try {
-    const moduleUrl = new URL(`${entry.kind}.js`, bundleUrl);
+    const moduleUrl = new URL(`${entry.name}/component.js`, bundleUrl);
     moduleUrl.searchParams.set('reload', Date.now());
     const bindings = await import(moduleUrl.href);
-    const api = await bindings.instantiate(async () => {
-      const filename = `${entry.name}.core.wasm`;
-      const response = await fetch(new URL(filename, bundleUrl), {cache: 'no-store'});
+    const api = await bindings.instantiate(async filename => {
+      const response = await fetch(new URL(filename, moduleUrl), {cache: 'no-store'});
       if (!response.ok) throw new Error(`${filename}: HTTP ${response.status}`);
       return WebAssembly.compile(await response.arrayBuffer());
     }, {});
@@ -292,7 +291,9 @@ async function loadSelected() {
     history.replaceState(null, '', url);
     report(`Loaded ${entry.name}`);
   } catch (error) {
-    if (sequence === loadSequence) report(errorText(error), true);
+    if (sequence === loadSequence) {
+      report(`Could not load ${entry.name}. Run make to build the Web assets. ${errorText(error)}`, true);
+    }
   } finally {
     if (sequence === loadSequence) { loading = false; updateControls(); }
   }
@@ -308,8 +309,8 @@ async function refresh() {
   updateControls();
   report('Loading components…');
   try {
-    const response = await fetch(new URL('components.json', bundleUrl), {cache: 'no-store'});
-    if (!response.ok) throw new Error(`Cannot load target/web/components.json (HTTP ${response.status}). Run bash scripts/build-components.sh, then node scripts/build.mjs --target=web.`);
+    const response = await fetch(new URL('./components.json', location.href), {cache: 'no-store'});
+    if (!response.ok) throw new Error(`Cannot load components.json (HTTP ${response.status}).`);
     entries = await response.json();
     const preferred = ui.component.value || new URL(location.href).searchParams.get('component');
     ui.component.replaceChildren();
@@ -327,7 +328,7 @@ async function refresh() {
     if (!entries.length) {
       ui.modelPanel.hidden = true;
       ui.compilerPanel.hidden = true;
-      report('No built Web components. Run bash scripts/build-components.sh, then node scripts/build.mjs --target=web.');
+      report('No components are listed in components.json.');
       return;
     }
     ui.component.value = entries.some(entry => entry.name === preferred) ? preferred : entries[0].name;

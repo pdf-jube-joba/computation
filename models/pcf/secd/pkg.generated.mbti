@@ -35,7 +35,6 @@ pub(all) enum Instr {
   PushNat(@utils.Nat)
   PushBool(Bool)
   PushUnit
-  Print(@utils.Nat)
   Acc(String)
   MkCls(String, Array[Instr])
   MkRec(String, String, Array[Instr])

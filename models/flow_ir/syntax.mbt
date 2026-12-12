@@ -44,8 +44,6 @@ pub(all) enum Stmt {
   LGet(String)
   HAlloc(ValueExpr, String)
   HFree(ValueExpr)
-  Print(String)
-  Input(PlaceExpr)
 }
 
 ///|
@@ -163,10 +161,6 @@ fn read_stmt(p : @utils.Parser) -> Stmt raise @utils.Fault {
     LGet(vreg(p))
   } else if p.eat_keyword("hfree") {
     HFree(read_value(p))
-  } else if p.eat_keyword("print") {
-    Print(vreg(p))
-  } else if p.eat_keyword("input") {
-    Input(read_place(p))
   } else if p.eat_keyword("halloc") {
     let g = p.group('(')
     let v = read_value(g)
@@ -316,8 +310,6 @@ pub fn stmt_text(s : Stmt) -> String {
     LGet(r) => "\\lget %" + r + ";"
     HAlloc(v, r) => "\\halloc(" + value_text(v) + ") %" + r + ";"
     HFree(v) => "\\hfree " + value_text(v) + ";"
-    Print(r) => "\\print %" + r + ";"
-    Input(p) => "\\input " + place_text(p) + ";"
   }
 }
 

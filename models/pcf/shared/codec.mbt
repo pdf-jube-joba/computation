@@ -42,7 +42,6 @@ pub fn expr_json(value : Expr) -> Json {
     Nat(v0) => @utils.tag("Nat", [@utils.jstr(v0.to_string())])
     Bool(v0) => @utils.tag("Bool", [@utils.jbool(v0)])
     Unit => @utils.tag("Unit", [])
-    Print(v0) => @utils.tag("Print", [@utils.jstr(v0.to_string())])
     Var(v0) => @utils.tag("Var", [@utils.jstr(v0)])
     BinOp(v0, v1, v2) =>
       @utils.tag("BinOp", [expr_json(v0), binop_json(v1), expr_json(v2)])
@@ -63,7 +62,6 @@ pub fn decode_expr(j : Json) -> Expr raise @utils.Fault {
     "Nat" => Nat(@utils.json_nat(@utils.tag_arg(j, 0)))
     "Bool" => Bool(@utils.boolean(@utils.tag_arg(j, 0)))
     "Unit" => Unit
-    "Print" => Print(@utils.json_nat(@utils.tag_arg(j, 0)))
     "Var" => Var(@utils.identifier(@utils.string(@utils.tag_arg(j, 0))))
     "BinOp" =>
       BinOp(
@@ -105,7 +103,6 @@ pub fn decode_expr(j : Json) -> Expr raise @utils.Fault {
 pub fn stmt_json(value : Stmt) -> Json {
   match value {
     Skip => @utils.tag("Skip", [])
-    PrintStmt(v0) => @utils.tag("PrintStmt", [@utils.jstr(v0.to_string())])
     Seq(v0, v1) => @utils.tag("Seq", [stmt_json(v0), stmt_json(v1)])
     Let(v0, v1) => @utils.tag("Let", [@utils.jstr(v0), expr_json(v1)])
     IfStmt(v0, v1) => @utils.tag("IfStmt", [expr_json(v0), stmt_json(v1)])
@@ -117,7 +114,6 @@ pub fn stmt_json(value : Stmt) -> Json {
 pub fn decode_stmt(j : Json) -> Stmt raise @utils.Fault {
   match @utils.tag_name(j) {
     "Skip" => Skip
-    "PrintStmt" => PrintStmt(@utils.json_nat(@utils.tag_arg(j, 0)))
     "Seq" =>
       Seq(decode_stmt(@utils.tag_arg(j, 0)), decode_stmt(@utils.tag_arg(j, 1)))
     "Let" =>

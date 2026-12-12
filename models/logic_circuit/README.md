@@ -181,8 +181,11 @@ code:
 
 `main.mbt` defines the model entry point. `circuit.mbt` defines circuit state and synchronous transitions. `parser.mbt` parses circuit code.
 
-Each step advances one tick and ignores runtime input. Each gate, including DLY, sees signals from the previous tick. Missing inputs are false. Render the state to inspect the output pins.
-Pin owners distinguish external ports, local vertices, and iterator instances. A circuit and a vertex can share a name. Iterator IDs are shared by input and output.
+`AInput` is a comma-separated list of pin assignments such as `@main.I=\true`. Each assignment addresses an available input pin. Missing inputs are false. The assignments are delivered on the first tick. Circuits generate later clock signals with their own gates and wiring, and ignore `RInput`.
+
+Each step advances one tick. Internal wires carry signals from the previous tick, including wires out of DLY gates. A tick that sets any active `\END` gate to true halts the circuit and returns that tick's output pins in the same pin-assignment format. Render a snapshot to inspect the output pins while the circuit is running.
+
+The pin forms `@main.I`, `D.IN`, and `$0.IN` identify a named external port, a local vertex port, and an iterator instance port respectively. A circuit and a vertex can share a name. An empty iterator exposes its template's inputs under the iterator's own name.
 
 Display names for instances are allocated separately from their numeric IDs;
 changing a display name does not change routing. External maps must point to existing vertices and ports, and snapshots

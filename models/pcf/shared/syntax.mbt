@@ -20,7 +20,6 @@ pub(all) enum Expr {
   Nat(@utils.Nat)
   Bool(Bool)
   Unit
-  Print(@utils.Nat)
   Var(String)
   BinOp(Expr, Binop, Expr)
   UnOp(Unop, Expr)
@@ -35,7 +34,6 @@ pub(all) enum Expr {
 #derive(Eq)
 pub(all) enum Stmt {
   Skip
-  PrintStmt(@utils.Nat)
   Seq(Stmt, Stmt)
   Let(String, Expr)
   IfStmt(Expr, Stmt)
@@ -78,7 +76,6 @@ pub fn print(e : Expr) -> String {
     Nat(n) => n.to_string()
     Bool(b) => if b { "\\true" } else { "\\false" }
     Unit => "\\unit"
-    Print(n) => "\\print " + n.to_string()
     Var(n) => n
     BinOp(a, o, b) =>
       "(" + print(a) + " " + binop_text(o) + " " + print(b) + ")"
@@ -102,7 +99,6 @@ pub fn print(e : Expr) -> String {
 pub fn print_stmt(s : Stmt) -> String {
   match s {
     Skip => "\\skip"
-    PrintStmt(n) => "\\print " + n.to_string()
     Seq(a, b) => print_stmt(a) + "; " + print_stmt(b)
     Let(x, e) => "\\let " + x + " := " + print(e)
     IfStmt(c, s) => "\\if " + print(c) + " \\then " + print_stmt(s) + " \\end"
@@ -181,10 +177,6 @@ fn prefix(p : @utils.Parser, statements : Bool) -> Expr raise @utils.Fault {
         ignore(p.bump())
         Unit
       }
-      @utils.Keyword("print") if !statements => {
-        ignore(p.bump())
-        Print(p.natural())
-      }
       @utils.Keyword("fun") => {
         ignore(p.bump())
         let x = p.ident()
@@ -223,8 +215,6 @@ fn prefix(p : @utils.Parser, statements : Bool) -> Expr raise @utils.Fault {
 fn simple_stmt(p : @utils.Parser) -> Stmt raise @utils.Fault {
   if p.eat_keyword("skip") {
     Skip
-  } else if p.eat_keyword("print") {
-    PrintStmt(p.natural())
   } else if p.eat_keyword("let") {
     let x = p.ident()
     p.expect_text(":=")

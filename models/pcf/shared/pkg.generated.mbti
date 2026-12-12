@@ -52,17 +52,11 @@ pub fn parse(String, statements? : Bool) -> Expr raise @utils.Fault
 
 pub fn print(Expr) -> String
 
-pub fn print_history_json(Array[@utils.Nat]) -> @json.Json
-
 pub fn print_stmt(Stmt) -> String
 
 pub fn read(@utils.Parser, statements? : Bool) -> Expr raise @utils.Fault
 
-pub fn record_print(Array[@utils.Nat], Output) -> Array[@utils.Nat]
-
 pub fn render_env(Array[(String, Value)]) -> @definition.Block
-
-pub fn render_print_history(Array[@utils.Nat]) -> @definition.Block
 
 pub fn scalar_value(Expr) -> Value raise @utils.Fault
 
@@ -103,7 +97,6 @@ pub(all) enum Expr {
   Nat(@utils.Nat)
   Bool(Bool)
   Unit
-  Print(@utils.Nat)
   Var(String)
   BinOp(Expr, Binop, Expr)
   UnOp(Unop, Expr)
@@ -120,11 +113,6 @@ pub(all) struct Inputs {
 }
 pub impl @definition.Text for Inputs
 
-pub(all) enum Output {
-  Silent
-  Printed(@utils.Nat)
-}
-
 pub(all) struct StatementCode {
   expression : Expr
 }
@@ -133,7 +121,6 @@ pub impl @definition.Text for StatementCode
 #derive(Eq)
 pub(all) enum Stmt {
   Skip
-  PrintStmt(@utils.Nat)
   Seq(Stmt, Stmt)
   Let(String, Expr)
   IfStmt(Expr, Stmt)

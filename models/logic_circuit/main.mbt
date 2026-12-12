@@ -1,4 +1,10 @@
 ///|
+struct State {
+  circuit : Circuit
+  initial_input : Signal
+}
+
+///|
 fn render(c : Circuit) -> Array[@definition.Block] {
   let (verts, input_maps, output_maps) = match c {
     Gate(_) => {
@@ -80,20 +86,35 @@ fn render(c : Circuit) -> Array[@definition.Block] {
 }
 
 ///|
-fn make(code : Circuit, _input : Unit) -> Circuit {
-  code
+fn make(code : Circuit, input : Ainput) -> State raise @utils.Fault {
+  let pins = pins_of(code, true)
+  for entry in input.values {
+    @utils.require(
+      pins.contains(entry.0),
+      "Unknown input pin: " + pin_text(entry.0),
+    )
+  }
+  { circuit: code, initial_input: input.values, }
 }
 
 ///|
 fn step(
-  c : Circuit,
+  s : State,
   _input : @utils.Nat,
-) -> @definition.Transition[Circuit, Foutput] raise @utils.Fault {
-  @definition.Continue(tick(c, []))
+) -> @definition.Transition[State, Foutput] raise @utils.Fault {
+  if halted(s.circuit) {
+    return @definition.Halt({ values: outputs(s.circuit), })
+  }
+  let circuit = tick(s.circuit, s.initial_input)
+  if halted(circuit) {
+    @definition.Halt({ values: outputs(circuit), })
+  } else {
+    @definition.Continue({ circuit, initial_input: [], })
+  }
 }
 
 ///|
-pub fn model() -> @definition.Model[Code, Ainput, Foutput, Circuit] {
+pub fn model() -> @definition.Model[Code, Ainput, Foutput, State] {
   @definition.Model(make=(code, input) => make(code, input), step=(state, input) => {
     step(state, input)
   })

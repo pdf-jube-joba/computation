@@ -19,7 +19,7 @@
 `cfg_vreg` は 3. になっているが、いきなり 1. や 2. にするよりも別のやり方を考える。
 単純にスコープを区切りつつ CFG をまとめるだけの概念の region を入れる。
 
-`\input` stores the natural number supplied to that step. `\print` decodes the value as UTF-8 and appends the text to the state. Invalid UTF-8 causes the step to fail.
+The initial input supplies the static environment overrides. Halting returns the final static environment.
 
 
 
@@ -51,8 +51,6 @@
     &| \NT{vreg}         \T{:=}  \NT{value-expr} \\
     &| \NT{vreg}         \T{:=}  \NT{value-expr}  \NT{binop}  \NT{value-expr} \\
     &| \NT{place-expr}   \T{:=}  \T{\textbackslash st}  \NT{value-expr} \\
-    &| \T{\textbackslash print} \NT{vreg} \\
-    &| \T{\textbackslash input} \NT{place-expr} \\
     ) \T{;} \\
 \\
 \NT{cond}     &\defeq (\NT{value-expr}  \NT{rel}  \NT{value-expr})\\

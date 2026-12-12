@@ -44,8 +44,6 @@ fn syntax_stmt_text(s : Stmt) -> String {
   match s {
     Assign(r, rhs) => "%" + r + " := " + syntax_rhs_text(rhs)
     Store(p, v) => syntax_place_text(p) + " := \\st " + syntax_value_text(v)
-    Print(v) => "\\print " + syntax_value_text(v)
-    Input(p) => "\\input " + syntax_place_text(p)
   }
 }
 

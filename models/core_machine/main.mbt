@@ -18,7 +18,6 @@ pub type Memory = Array[(@utils.Nat, RuntimeValue)]
 
 ///|
 struct State {
-  printed : Array[String]
   code : Code
   block : String
   line : Int32
@@ -120,8 +119,6 @@ fn validate_code(c : Code) -> Unit raise @utils.Fault {
   for b in c.blocks {
     for s in b.stmts {
       match s {
-        Print(v) => validate_expr(v)
-        Input(p) => place(p)
         Store(p, v) => {
           place(p)
           validate_expr(v)
@@ -257,7 +254,6 @@ fn make(code : Code, input : MemoryImage) -> State raise @utils.Fault {
     block: "main",
     line: 0,
     registers: [],
-    printed: [],
     memory: Array::makei(code.memories, i => {
       if i == 0 {
         normalize(input)
@@ -433,7 +429,7 @@ fn jump(s : State, v : ValueExpr) -> State raise @utils.Fault {
 ///|
 fn step(
   s : State,
-  input : @utils.Nat,
+  _input : @utils.Nat,
 ) -> @definition.Transition[State, Foutput] raise @utils.Fault {
   let b = match s.code.blocks.iter().find_first(b => b.label == s.block) {
     Some(b) => b
@@ -444,12 +440,6 @@ fn step(
   @utils.require(s.line >= 0, "Invalid instruction position")
   if s.line < ns {
     let next = match b.stmts[s.line] {
-      Print(v) =>
-        { ..s, printed: [..s.printed, @utils.to_bytes(num(eval(s, v)))], }
-      Input(p) => {
-        let (m, i) = place(s, p)
-        store(s, m, i, Num(input))
-      }
       Assign(r, e) => {
         let v = rhs(s, e)
         { ..s, registers: @utils.env_set(s.registers, r, v), }
@@ -482,7 +472,6 @@ fn step(
 ///|
 fn encode(s : State) -> Json {
   @utils.object([
-    ("printed", @utils.jarray(s.printed.map(@utils.jstr))),
     ("code", code_json(s.code)),
     ("block", @utils.jstr(s.block)),
     ("line", @utils.jint(s.line)),
@@ -521,8 +510,7 @@ fn decode(j : Json) -> State raise @utils.Fault {
   for mem in memory {
     validate_memory(code, mem)
   }
-  let printed = @utils.snapshot_array(j, "printed").map(@utils.string)
-  { code, block, line, registers, memory, printed, }
+  { code, block, line, registers, memory, }
 }
 
 ///|
@@ -534,7 +522,6 @@ fn render(s : State) -> Array[@definition.Block] {
     }
   }
   [
-    @definition.titled("printed", @utils.join(s.printed, "")),
     @definition.text_table("status", ["field", "value"], [
       ["block", ":" + s.block],
       ["line", s.line.to_string()],

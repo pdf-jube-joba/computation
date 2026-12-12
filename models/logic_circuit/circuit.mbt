@@ -79,6 +79,11 @@ fn owner_text(o : Owner) -> String {
 }
 
 ///|
+fn pin_text(pin : Pin) -> String {
+  owner_text(pin.0) + "." + pin.1
+}
+
+///|
 fn gate_name(k : GateKind) -> String {
   match k {
     Cst => "CST"
@@ -214,6 +219,16 @@ fn outputs(c : Circuit) -> Signal {
       }
       result
     }
+  }
+}
+
+///|
+fn halted(c : Circuit) -> Bool {
+  match c {
+    Gate({ gate_kind: End, state, }) => state
+    Gate(_) => false
+    Mix(m) => m.verts.any(entry => halted(entry.1))
+    Iter(i) => i.used.any(halted)
   }
 }
 

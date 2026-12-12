@@ -277,18 +277,5 @@ fn statement(
       let (_, _, slot) = heap_info(c, h)
       store(c, 4, slot, imm(0))
     }
-    @f.Print(r) => {
-      let n = numeric(c, value(ctx, region, @f.VReg(r)))
-      emit(c, @c.Print(n))
-    }
-    @f.Input(p) => {
-      let key = place(ctx, region, p)
-      access(ctx, key, (memory, i) => {
-        let p = addr(c, memory, offset(c, i, 1))
-        emit(c, @c.Input(@c.Deref(p)))
-        store(c, memory, i, imm(0))
-        store(c, memory, offset(c, i, 2), imm(0))
-      })
-    }
   }
 }

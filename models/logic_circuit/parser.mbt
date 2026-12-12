@@ -150,3 +150,42 @@ fn bool_text(value : Bool) -> String {
     "\\false"
   }
 }
+
+///|
+fn read_signal(text : String) -> Signal raise @utils.Fault {
+  let p = @utils.create(text)
+  let result = []
+  while !p.eof() {
+    let owner = if p.eat('@') {
+      External(p.ident())
+    } else if p.eat('$') {
+      Instance(p.integer())
+    } else {
+      Internal(p.ident())
+    }
+    p.expect('.')
+    let pin = (owner, p.ident())
+    p.expect('=')
+    let value = if p.eat_keyword("true") {
+      true
+    } else {
+      p.expect_keyword("false")
+      false
+    }
+    @utils.require(get(result, pin) is None, "Duplicate pin: " + pin_text(pin))
+    result.push((pin, value))
+    if !p.eat(',') {
+      break
+    }
+  }
+  p.finish()
+  result
+}
+
+///|
+fn signal_text(signal : Signal) -> String {
+  @utils.join(
+    signal.map(entry => pin_text(entry.0) + "=" + bool_text(entry.1)),
+    ", ",
+  )
+}
