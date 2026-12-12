@@ -4,10 +4,10 @@
 # models
 - [ ] 万能チューリングマシンを、できたら構成する。
 
-## logic circuit
-- [ ] 意味論のことを考えると、次のように変えるべき
-  - Pin は Number でのラベリングがあって、文字列はいくつかのものに名前を付けているだけ
-  - AInput と FOutput が Pin の状態に対応するべき。
+## coroutine
+- [ ] ただ制御点が一つあるだけの、呼び出しが jump のもの
+  - もともとの提案がそういう感じっぽいので。
+- [ ] acync/await
 
-## lambda continutations
-- [ ] parse をできるようにする
+## circuits
+読まないとわからん
