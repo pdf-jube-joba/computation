@@ -11,14 +11,14 @@ test "initial signals survive a snapshot and drive the output on the halt tick" 
     #|}
   session.make(code, "@main.I=\\true")
   let before_first_tick = session.snapshot()
-  assert_eq(session.step("0"), "{\"kind\":\"continue\"}")
+  assert_eq(session.step(0UL), "{\"kind\":\"continue\"}")
   let after_first_tick = session.snapshot()
   let halt = "{\"kind\":\"halt\",\"foutput\":\"@main.O=\\\\true\"}"
-  assert_eq(session.step("0"), halt)
+  assert_eq(session.step(0UL), halt)
   session.restore(before_first_tick)
-  assert_eq(session.step("18446744073709551616"), "{\"kind\":\"continue\"}")
+  assert_eq(session.step(0UL), "{\"kind\":\"continue\"}")
   assert_eq(session.snapshot(), after_first_tick)
-  assert_eq(session.step("1"), halt)
+  assert_eq(session.step(0UL), halt)
 }
 
 ///|
@@ -27,9 +27,9 @@ test "the initial signal is supplied on the first tick only" {
   let code =
     #|\graph: main { \in {I} \out {O=D.OUT} D, \DLY_F {IN=I} }
   session.make(code, "@main.I=\\true")
-  ignore(session.step("0"))
+  ignore(session.step(0UL))
   assert_true(session.snapshot().contains("\"state\":true"))
-  ignore(session.step("1"))
+  ignore(session.step(0UL))
   assert_true(session.snapshot().contains("\"state\":false"))
 }
 
@@ -40,9 +40,9 @@ test "an initial signal starts an empty iterator" {
     #|\graph: cell { \in {I} \out {} Stop, \END {IN=I} }
     #|\iter: main { cell, \next {} \prev {} }
   session.make(code, "")
-  assert_eq(session.step("0"), "{\"kind\":\"continue\"}")
+  assert_eq(session.step(0UL), "{\"kind\":\"continue\"}")
   session.make(code, "@main.I=\\true")
-  assert_eq(session.step("0"), "{\"kind\":\"halt\",\"foutput\":\"\"}")
+  assert_eq(session.step(0UL), "{\"kind\":\"halt\",\"foutput\":\"\"}")
 }
 
 ///|

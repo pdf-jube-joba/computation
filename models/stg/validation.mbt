@@ -113,7 +113,7 @@ fn validate_state(s : State) -> Unit raise @utils.Fault {
 
 ///|
 pub fn model() -> @definition.Model[Code, Unit, ResultValue, State] {
-  @definition.Model(make=(code, input) => make(code, input), step=(state, input) => {
-    step(state, input)
+  @definition.Model(make=(code, input) => make(code, input), step=state => {
+    step(state)
   })
 }

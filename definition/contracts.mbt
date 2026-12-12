@@ -16,65 +16,75 @@ pub(open) trait Render {
 }
 
 ///|
-pub(all) enum Transition[S, FO] {
+pub(all) enum Transition[S, O] {
   Continue(S)
-  Halt(FO)
+  Halt(O)
 }
 
 ///|
-pub struct Model[C, A, FO, S] {
-  make : (C, A) -> S raise @utils.Fault
-  step : (S, @utils.Nat) -> Transition[S, FO] raise @utils.Fault
+pub struct Model[C, I, O, S] {
+  make : (C, I) -> S raise @utils.Fault
+  // A deterministic action, including halting, counts as one choice.
+  choice_count : (S) -> UInt64
+  // The caller supplies a zero-based index below choice_count for the same state.
+  step : (S, UInt64) -> Transition[S, O] raise @utils.Fault
 }
 
 ///|
-pub struct Compiler[SC, SA, SFO, TC, TA, TFO] {
+pub struct Compiler[SC, SI, SO, TC, TI, TO] {
   compile_code : (SC) -> TC raise @utils.Fault
-  encode_ainput : (SA) -> TA raise @utils.Fault
-  encode_rinput : (@utils.Nat) -> @utils.Nat raise @utils.Fault
-  decode_foutput : (TFO) -> SFO raise @utils.Fault
+  encode_ainput : (SI) -> TI raise @utils.Fault
+  decode_foutput : (TO) -> SO raise @utils.Fault
 }
 
 ///|
 // These bounds enforce the construction contract, even though construction calls no trait methods.
 #warnings("-53")
-pub fn[C : Text, A : Text, FO : Text, S : Snapshot + Render] Model::Model(
-  make~ : (C, A) -> S raise @utils.Fault,
-  step~ : (S, @utils.Nat) -> Transition[S, FO] raise @utils.Fault,
-) -> Model[C, A, FO, S] {
-  { make, step, }
+pub fn[C : Text, I : Text, O : Text, S : Snapshot + Render] Model::Model(
+  make~ : (C, I) -> S raise @utils.Fault,
+  step~ : (S) -> Transition[S, O] raise @utils.Fault,
+) -> Model[C, I, O, S] {
+  { make, choice_count: _ => 1UL, step: (state, _) => step(state), }
 }
 
 ///|
 #warnings("-53")
-pub fn[SC : Text, SA : Text, SFO : Text, TC : Text, TA : Text, TFO : Text] Compiler::Compiler(
+pub fn[C : Text, I : Text, O : Text, S : Snapshot + Render] Model::with_choices(
+  make~ : (C, I) -> S raise @utils.Fault,
+  choice_count~ : (S) -> UInt64,
+  step~ : (S, UInt64) -> Transition[S, O] raise @utils.Fault,
+) -> Model[C, I, O, S] {
+  { make, choice_count, step, }
+}
+
+///|
+#warnings("-53")
+pub fn[SC : Text, SI : Text, SO : Text, TC : Text, TI : Text, TO : Text] Compiler::Compiler(
   compile_code~ : (SC) -> TC raise @utils.Fault,
-  encode_ainput~ : (SA) -> TA raise @utils.Fault,
-  encode_rinput~ : (@utils.Nat) -> @utils.Nat raise @utils.Fault,
-  decode_foutput~ : (TFO) -> SFO raise @utils.Fault,
-) -> Compiler[SC, SA, SFO, TC, TA, TFO] {
-  { compile_code, encode_ainput, encode_rinput, decode_foutput, }
+  encode_ainput~ : (SI) -> TI raise @utils.Fault,
+  decode_foutput~ : (TO) -> SO raise @utils.Fault,
+) -> Compiler[SC, SI, SO, TC, TI, TO] {
+  { compile_code, encode_ainput, decode_foutput, }
 }
 
 ///|
 pub fn[
-  AC : Text,
-  AA : Text,
-  AFO : Text,
-  BC,
-  BA,
-  BFO,
-  CC : Text,
-  CA : Text,
-  CFO : Text,
+  SC : Text,
+  SI : Text,
+  SO : Text,
+  MC,
+  MI,
+  MO,
+  TC : Text,
+  TI : Text,
+  TO : Text,
 ] compose(
-  first : Compiler[AC, AA, AFO, BC, BA, BFO],
-  second : Compiler[BC, BA, BFO, CC, CA, CFO],
-) -> Compiler[AC, AA, AFO, CC, CA, CFO] {
+  first : Compiler[SC, SI, SO, MC, MI, MO],
+  second : Compiler[MC, MI, MO, TC, TI, TO],
+) -> Compiler[SC, SI, SO, TC, TI, TO] {
   Compiler(
     compile_code=code => (second.compile_code)((first.compile_code)(code)),
     encode_ainput=input => (second.encode_ainput)((first.encode_ainput)(input)),
-    encode_rinput=input => (second.encode_rinput)((first.encode_rinput)(input)),
     decode_foutput=output => {
       (first.decode_foutput)((second.decode_foutput)(output))
     },

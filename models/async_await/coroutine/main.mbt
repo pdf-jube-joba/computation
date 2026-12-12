@@ -115,27 +115,18 @@ fn output(env : Environment) -> String {
 }
 
 ///|
-fn step(
+fn step_worker(
   s : State,
-  input : @utils.Nat,
+  agent : Int32,
 ) -> @definition.Transition[State, Foutput] raise @utils.Fault {
-  @utils.require(
-    input < @utils.nint(s.workers.length().reinterpret_as_uint()),
-    "agent " + input.to_string() + " out of range",
-  )
-  let agent = input.to_int()
   let workers = s.workers.copy()
   let tasks = s.tasks.copy()
   let s = { ..s, workers, tasks, }
   match workers[agent] {
-    None =>
-      if s.queue.is_empty() {
-        @definition.Halt(s.env)
-      } else {
-        let id = s.queue[0]
-        workers[agent] = Some(id)
-        @definition.Continue({ ..s, queue: s.queue[1:].to_owned(), })
-      }
+    None => {
+      workers[agent] = Some(s.queue[0])
+      @definition.Continue({ ..s, queue: s.queue[1:].to_owned(), })
+    }
     Some(id) => {
       @utils.require(
         id >= 0 && id < tasks.length(),
@@ -229,6 +220,40 @@ fn step(
       @definition.Continue(next)
     }
   }
+}
+
+///|
+fn choice_count(s : State) -> UInt64 {
+  let count = if s.queue.is_empty() {
+    s.workers.iter().count_if(task => task is Some(_))
+  } else {
+    s.workers.length()
+  }
+  count.max(1).to_uint64()
+}
+
+///|
+fn step(
+  s : State,
+  index : UInt64,
+) -> @definition.Transition[State, Foutput] raise @utils.Fault {
+  if !s.queue.is_empty() {
+    @utils.require(
+      !s.workers.is_empty(),
+      "No workers are available to run queued tasks",
+    )
+    return step_worker(s, index.to_int())
+  }
+  let mut remaining = index
+  for agent, task in s.workers {
+    if task is Some(_) {
+      if remaining == 0UL {
+        return step_worker(s, agent)
+      }
+      remaining -= 1UL
+    }
+  }
+  @definition.Halt(s.env)
 }
 
 ///|
@@ -405,7 +430,9 @@ fn render(s : State) -> Array[@definition.Block] {
 
 ///|
 pub fn model() -> @definition.Model[Code, Ainput, Foutput, State] {
-  @definition.Model(make=(code, input) => make(code, input), step=(state, input) => {
-    step(state, input)
-  })
+  @definition.Model::with_choices(
+    make=(code, input) => make(code, input),
+    choice_count~,
+    step~,
+  )
 }

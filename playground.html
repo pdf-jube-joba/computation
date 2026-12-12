@@ -132,7 +132,6 @@
           <select id="operation">
             <option value="compileCode">Compile code</option>
             <option value="encodeAinput">Encode initial input</option>
-            <option value="encodeRinput">Encode step choice</option>
             <option value="decodeFoutput">Decode final output</option>
           </select>
         </label>
@@ -154,7 +153,10 @@
       <div class="stack">
         <div class="panel">
           <h2>Input and execution</h2>
-          <label>Step choice<input id="rinput" type="text" inputmode="numeric" value="0"></label>
+          <label>Step index
+            <input id="choiceIndex" type="text" inputmode="numeric" value="0" aria-describedby="choiceRange">
+            <small id="choiceRange"></small>
+          </label>
           <div class="actions">
             <button id="step" class="primary" type="button" disabled>Step</button>
             <label>Steps<input id="limit" type="number" min="1" max="100000" step="1" value="100"></label>
@@ -198,6 +200,7 @@ let running = false;
 let steps = 0;
 let loadSequence = 0;
 let runSequence = 0;
+let choiceCount = 0n;
 const graphLayouts = new Map();
 
 function report(message, error = false) {
@@ -222,6 +225,7 @@ function updateControls() {
   }
   ui.sessionName.textContent = current?.entry.name || '';
   ui.sessionStatus.textContent = active ? running ? 'Running' : 'Ready' : 'Halted';
+  ui.choiceRange.textContent = active ? `Available: ${choiceCount === 1n ? '0' : `0–${choiceCount - 1n}`}` : '';
   ui.component.disabled = loading || !entries.length;
   ui.reload.disabled = loading;
   ui.create.disabled = !model || running;
@@ -252,7 +256,7 @@ function showStage(next) {
   }
   stage = next;
   updateControls();
-  ui[next === 'execution' ? 'rinput' : 'component'].focus();
+  ui[next === 'execution' ? 'choiceIndex' : 'component'].focus();
 }
 
 async function loadSelected() {
@@ -573,18 +577,24 @@ function renderSnapshot() {
 }
 
 function captureSnapshot() {
+  choiceCount = current.api.choiceCount();
   ui.snapshot.value = current.api.snapshot();
   renderSnapshot();
 }
 
 function stepOnce() {
-  const result = JSON.parse(current.api.step(ui.rinput.value));
+  const text = ui.choiceIndex.value.trim();
+  if (!/^\d+$/.test(text)) throw new Error('Enter a non-negative integer for the step index.');
+  const index = BigInt(text);
+  if (index >= choiceCount) throw new Error(`Step index must be between 0 and ${choiceCount - 1n}.`);
+  const result = JSON.parse(current.api.step(index));
   steps++;
   const output = result.kind === 'halt' ? `\n${result.foutput}` : '';
   ui.output.textContent += `${steps}: ${result.kind}${output}\n\n`;
   ui.output.scrollTop = ui.output.scrollHeight;
   active = result.kind === 'continue';
   if (active) captureSnapshot();
+  updateControls();
 }
 
 async function runSteps() {

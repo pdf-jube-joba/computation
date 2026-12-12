@@ -320,10 +320,7 @@ fn step_once(s : State) -> State raise @utils.Fault {
 }
 
 ///|
-fn step(
-  s : State,
-  _input : @utils.Nat,
-) -> @definition.Transition[State, Foutput] raise @utils.Fault {
+fn step(s : State) -> @definition.Transition[State, Foutput] raise @utils.Fault {
   if s.control.is_empty() && s.dump.is_empty() {
     @utils.require(!s.stack.is_empty(), "empty stack at halt")
     match s.stack[0] {
@@ -427,7 +424,7 @@ fn render(s : State) -> Array[@definition.Block] {
 
 ///|
 pub fn model() -> @definition.Model[Code, Ainput, Foutput, State] {
-  @definition.Model(make=(code, input) => make(code, input), step=(state, input) => {
-    step(state, input)
+  @definition.Model(make=(code, input) => make(code, input), step=state => {
+    step(state)
   })
 }

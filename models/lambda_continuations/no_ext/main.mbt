@@ -191,10 +191,7 @@ fn make(code : Term, input : @pcf.Inputs) -> State {
 }
 
 ///|
-fn step(
-  s : State,
-  _input : @utils.Nat,
-) -> @definition.Transition[State, Foutput] raise @utils.Fault {
+fn step(s : State) -> @definition.Transition[State, Foutput] raise @utils.Fault {
   match reduce(s.current) {
     Some(current) => @definition.Continue({ ..s, current, })
     None => {
@@ -219,7 +216,7 @@ fn decode(j : Json) -> State raise @utils.Fault {
 
 ///|
 pub fn model() -> @definition.Model[Code, Ainput, Foutput, State] {
-  @definition.Model(make=(code, input) => make(code, input), step=(state, input) => {
-    step(state, input)
+  @definition.Model(make=(code, input) => make(code, input), step=state => {
+    step(state)
   })
 }

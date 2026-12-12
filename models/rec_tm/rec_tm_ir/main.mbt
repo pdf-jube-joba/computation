@@ -327,10 +327,7 @@ fn returning(s : State) -> @definition.Transition[State, Foutput] {
 }
 
 ///|
-fn step(
-  s : State,
-  _input : @utils.Nat,
-) -> @definition.Transition[State, Foutput] raise @utils.Fault {
+fn step(s : State) -> @definition.Transition[State, Foutput] raise @utils.Fault {
   let (b, i) = normalized_pc(s.frame)
   if b >= s.frame.blocks.length() {
     return returning(s)
@@ -540,7 +537,7 @@ fn render(s : State) -> Array[@definition.Block] {
 
 ///|
 pub fn model() -> @definition.Model[Code, Ainput, Foutput, State] {
-  @definition.Model(make=(code, input) => make(code, input), step=(state, input) => {
-    step(state, input)
+  @definition.Model(make=(code, input) => make(code, input), step=state => {
+    step(state)
   })
 }

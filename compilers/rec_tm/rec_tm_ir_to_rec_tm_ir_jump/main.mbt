@@ -160,10 +160,7 @@ pub fn compiler() -> @definition.Compiler[
   @j.Ainput,
   @j.Foutput,
 ] {
-  @definition.Compiler(
-    compile_code=compile,
-    encode_ainput=input => input,
-    encode_rinput=input => input,
-    decode_foutput=output => output,
-  )
+  @definition.Compiler(compile_code=compile, encode_ainput=input => input, decode_foutput=(
+    output : @j.Foutput,
+  ) => output)
 }

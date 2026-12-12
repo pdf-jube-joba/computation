@@ -274,7 +274,7 @@ fn next_entry(s : State) -> Int32? {
 }
 
 ///|
-fn step(s : State, _input : @utils.Nat) -> @definition.Transition[State, Tapes] {
+fn step(s : State) -> @definition.Transition[State, Tapes] {
   let s = match next_entry(s) {
     None => s
     Some(i) => {
@@ -546,11 +546,8 @@ fn render(s : State, multi : Bool) -> Array[@definition.Block] {
 
 ///|
 pub fn model() -> @definition.Model[Code, Ainput, Foutput, State] {
-  @definition.Model(make=(code, input) => make(code, [input.value], false), step=(
-    state,
-    input,
-  ) => {
-    match step(state, input) {
+  @definition.Model(make=(code, input) => make(code, [input.value], false), step=state => {
+    match step(state) {
       @definition.Continue(next) => @definition.Continue(next)
       @definition.Halt(output) =>
         @definition.Halt(Tape::{ value: output.values[0], })
@@ -562,8 +559,8 @@ pub fn model() -> @definition.Model[Code, Ainput, Foutput, State] {
 pub fn multi_model() -> @definition.Model[MultiCode, Tapes, Tapes, MultiState] {
   @definition.Model(
     make=(code, input) => { value: make(code.definition, input.values, true), },
-    step=(state, input) => {
-      match step(state.value, input) {
+    step=state => {
+      match step(state.value) {
         @definition.Continue(next) => @definition.Continue({ value: next, })
         @definition.Halt(output) => @definition.Halt(output)
       }

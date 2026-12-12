@@ -98,10 +98,7 @@ fn make(code : Circuit, input : Ainput) -> State raise @utils.Fault {
 }
 
 ///|
-fn step(
-  s : State,
-  _input : @utils.Nat,
-) -> @definition.Transition[State, Foutput] raise @utils.Fault {
+fn step(s : State) -> @definition.Transition[State, Foutput] raise @utils.Fault {
   if halted(s.circuit) {
     return @definition.Halt({ values: outputs(s.circuit), })
   }
@@ -115,7 +112,7 @@ fn step(
 
 ///|
 pub fn model() -> @definition.Model[Code, Ainput, Foutput, State] {
-  @definition.Model(make=(code, input) => make(code, input), step=(state, input) => {
-    step(state, input)
+  @definition.Model(make=(code, input) => make(code, input), step=state => {
+    step(state)
   })
 }

@@ -62,7 +62,7 @@ b.2 ~ @v;
 
 ## 一段階ずつ動かす
 
-The `interaction_combinators` model uses runtime input as a zero-based index into active pairs sorted by node name. An out-of-range index fails while there are active pairs. A step with no active pairs halts and returns the remaining net in code format, with sorted nodes and wires.
+The `interaction_combinators` model orders active pairs by node name and selects a pair by its zero-based index. With no active pairs, index `0` halts and returns the remaining net in code format, with sorted nodes and wires.
 主ポートから補助ポートへつながるサイクルや、閉じたワイヤが残っていても、
 active pair がなければ停止する。一般のネットの計算は停止するとは限らない。
 

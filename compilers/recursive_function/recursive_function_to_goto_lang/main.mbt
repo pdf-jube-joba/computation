@@ -171,7 +171,6 @@ pub fn compiler() -> @definition.Compiler[
     encode_ainput=input => {
       values: input.values.mapi((i, n) => ("x" + i.to_string(), n)),
     },
-    encode_rinput=input => input,
     decode_foutput=output => {
       let result : Ref[@utils.Nat] = { val: @utils.zero(), }
       for (name, n) in output.values {

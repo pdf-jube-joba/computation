@@ -262,7 +262,6 @@ pub fn compiler() -> @definition.Compiler[
       c.finish(statics=Some(source.statics))
     },
     encode_ainput=input => @lower.encode_env(input.values),
-    encode_rinput=_ => @utils.zero(),
     decode_foutput=output => { values: @lower.decode_env(output), },
   )
 }

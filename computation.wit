@@ -2,7 +2,8 @@ package computation:computation;
 
 world model {
   export make: func(code: string, ainput: string) -> result<_, string>;
-  export step: func(rinput: string) -> result<string, string>;
+  export choice-count: func() -> result<u64, string>;
+  export step: func(index: u64) -> result<string, string>;
   export snapshot: func() -> result<string, string>;
   export restore: func(snapshot: string) -> result<_, string>;
   export render: func(snapshot: string) -> result<string, string>;
@@ -11,6 +12,5 @@ world model {
 world compiler {
   export compile-code: func(input: string) -> result<string, string>;
   export encode-ainput: func(ainput: string) -> result<string, string>;
-  export encode-rinput: func(rinput: string) -> result<string, string>;
   export decode-foutput: func(output: string) -> result<string, string>;
 }

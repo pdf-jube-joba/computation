@@ -413,10 +413,7 @@ fn transition(s : State) -> (Control, Array[Frame]) raise @utils.Fault {
 }
 
 ///|
-fn step(
-  s : State,
-  _input : @utils.Nat,
-) -> @definition.Transition[State, Foutput] raise @utils.Fault {
+fn step(s : State) -> @definition.Transition[State, Foutput] raise @utils.Fault {
   match s.control {
     Return(v, _) if s.kont.is_empty() => @definition.Halt(v)
     _ => {
@@ -551,7 +548,7 @@ fn decode(j : Json) -> State raise @utils.Fault {
 
 ///|
 pub fn model() -> @definition.Model[Code, Ainput, Foutput, State] {
-  @definition.Model(make=(code, input) => make(code, input), step=(state, input) => {
-    step(state, input)
+  @definition.Model(make=(code, input) => make(code, input), step=state => {
+    step(state)
   })
 }

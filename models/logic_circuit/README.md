@@ -181,7 +181,7 @@ code:
 
 `main.mbt` defines the model entry point. `circuit.mbt` defines circuit state and synchronous transitions. `parser.mbt` parses circuit code.
 
-`AInput` is a comma-separated list of pin assignments such as `@main.I=\true`. Each assignment addresses an available input pin. Missing inputs are false. The assignments are delivered on the first tick. Circuits generate later clock signals with their own gates and wiring, and ignore `RInput`.
+`AInput` is a comma-separated list of pin assignments such as `@main.I=\true`. Each assignment addresses an available input pin. Missing inputs are false. The assignments are delivered on the first tick. Circuits generate later clock signals with their own gates and wiring. Each step uses index `0`.
 
 Each step advances one tick. Internal wires carry signals from the previous tick, including wires out of DLY gates. A tick that sets any active `\END` gate to true halts the circuit and returns that tick's output pins in the same pin-assignment format. Render a snapshot to inspect the output pins while the circuit is running.
 

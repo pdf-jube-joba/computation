@@ -104,7 +104,6 @@ pub fn compiler() -> @definition.Compiler[
       ])
     },
     encode_ainput=input => @lower.encode_env(input.values),
-    encode_rinput=_ => @utils.zero(),
     decode_foutput=output => { values: @lower.decode_env(output), },
   )
 }

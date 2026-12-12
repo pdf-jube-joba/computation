@@ -271,10 +271,6 @@ fn rewrite(
   second : String,
 ) -> Net raise @utils.Fault {
   let (a, b) = if first <= second { (first, second) } else { (second, first) }
-  @utils.require(
-    active_pairs(net).contains((a, b)),
-    "Selected agents are not an active pair",
-  )
   fn kind(n : String) -> Kind {
     net.agents.iter().find_first(a => a.id == n).unwrap().kind
   }
@@ -346,19 +342,24 @@ fn make(code : Net, _input : Unit) -> State {
 }
 
 ///|
+fn choice_count(s : State) -> UInt64 {
+  s.net.wires
+  .iter()
+  .count_if(pair => pair is (AgentPort(_, 0), AgentPort(_, 0)))
+  .max(1)
+  .to_uint64()
+}
+
+///|
 fn step(
   s : State,
-  input : @utils.Nat,
+  index : UInt64,
 ) -> @definition.Transition[State, Foutput] raise @utils.Fault {
   let pairs = active_pairs(s.net)
   if pairs.is_empty() {
     return @definition.Halt(s.net)
   }
-  @utils.require(
-    input < @utils.nint(pairs.length().reinterpret_as_uint()),
-    "Active pair index out of range",
-  )
-  let pair = pairs[input.to_int()]
+  let pair = pairs[index.to_int()]
   @utils.require(s.steps < 2147483647, "Step count overflow")
   let net = rewrite(s.net, pair.0, pair.1)
   @definition.Continue({ net, steps: s.steps + 1, })
@@ -519,7 +520,9 @@ fn render(s : State) -> Array[@definition.Block] {
 
 ///|
 pub fn model() -> @definition.Model[Code, Ainput, Foutput, State] {
-  @definition.Model(make=(code, input) => make(code, input), step=(state, input) => {
-    step(state, input)
-  })
+  @definition.Model::with_choices(
+    make=(code, input) => make(code, input),
+    choice_count~,
+    step~,
+  )
 }

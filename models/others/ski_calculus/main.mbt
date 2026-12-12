@@ -93,10 +93,7 @@ fn make(code : Term, _input : Unit) -> Term {
 }
 
 ///|
-fn step(
-  term : Term,
-  _input : @utils.Nat,
-) -> @definition.Transition[Term, Foutput] {
+fn step(term : Term) -> @definition.Transition[Term, Foutput] {
   match reduce(term) {
     None => @definition.Halt(term)
     Some(next) => @definition.Continue(next)
@@ -141,7 +138,7 @@ fn render(term : Term) -> Array[@definition.Block] {
 
 ///|
 pub fn model() -> @definition.Model[Code, Ainput, Foutput, Term] {
-  @definition.Model(make=(code, input) => make(code, input), step=(state, input) => {
-    step(state, input)
+  @definition.Model(make=(code, input) => make(code, input), step=state => {
+    step(state)
   })
 }

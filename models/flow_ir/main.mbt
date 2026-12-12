@@ -173,7 +173,6 @@ fn execute_statement(
 ///|
 fn step(
   state : State,
-  _input : @utils.Nat,
 ) -> @definition.Transition[State, Foutput] raise @utils.Fault {
   if state.halted {
     return @definition.Halt(output(state))
@@ -303,7 +302,7 @@ fn render(state : State) -> Array[@definition.Block] {
 
 ///|
 pub fn model() -> @definition.Model[Code, Ainput, Foutput, State] {
-  @definition.Model(make=(code, input) => make(code, input), step=(state, input) => {
-    step(state, input)
+  @definition.Model(make=(code, input) => make(code, input), step=state => {
+    step(state)
   })
 }

@@ -2,3 +2,8 @@ import {
   "computation/models/definition",
   "computation/models/utils",
 }
+
+import {
+  "computation/models/models/lambda_calculus",
+  "computation/models/models/async_await/coroutine",
+} for "test"

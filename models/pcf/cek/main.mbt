@@ -120,7 +120,6 @@ fn make(code : @s.Expr, input : @s.Inputs) -> State {
 ///|
 fn step(
   s : State,
-  _input : @utils.Nat,
   statements : Bool,
 ) -> @definition.Transition[State, Foutput] raise @utils.Fault {
   if s.state is Return(v, [Init]) {
@@ -186,8 +185,8 @@ fn render(s : State, statements : Bool) -> Array[@definition.Block] {
 
 ///|
 pub fn model() -> @definition.Model[Code, Ainput, Foutput, State] {
-  @definition.Model(make=(code, input) => make(code, input), step=(state, input) => {
-    step(state, input, false)
+  @definition.Model(make=(code, input) => make(code, input), step=state => {
+    step(state, false)
   })
 }
 
@@ -200,8 +199,8 @@ pub fn statement_model() -> @definition.Model[
 ] {
   @definition.Model(
     make=(code, input) => { value: make(code.expression, input), },
-    step=(state, input) => {
-      match step(state.value, input, true) {
+    step=state => {
+      match step(state.value, true) {
         @definition.Continue(next) => @definition.Continue({ value: next, })
         @definition.Halt(output) => @definition.Halt(output)
       }

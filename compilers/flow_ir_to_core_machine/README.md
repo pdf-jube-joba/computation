@@ -60,4 +60,4 @@ MEM_0[4+4*i]   = payload2
 halt 前に全 static を出力レコードへ書き戻す。decode は count 件を読み、名前順に返す。
 レコード外の作業後のセルは出力として解釈しない。
 
-`encode_rinput` passes the step choice through unchanged. Both models ignore it. A source step may take several target steps.
+A source step may take several target steps.
