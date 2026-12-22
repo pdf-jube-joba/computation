@@ -3,7 +3,7 @@
 
 ## 実装について
 Moonbit で書いてる。
-Component builds require Bash, jq, MoonBit, wit-bindgen-cli **0.63.0**, and wasm-tools. Web builds also use Node.js and jco.
+Component builds require Bash, jq, MoonBit, wit-bindgen-cli with MoonBit support, and wasm-tools. The build uses the first `wit-bindgen` on `PATH` and checks the generated post-return code for compatibility. Web builds also use Node.js and jco.
 計算モデルやコンパイラは wasm component にコンパイルされて、その規約は `computation.wit` にある。
 
 ## ビルド

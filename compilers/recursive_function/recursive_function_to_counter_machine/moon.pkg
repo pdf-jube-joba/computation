@@ -1,6 +1,6 @@
 import {
   "computation/models/definition",
-  "computation/models/models/goto_lang" @target,
+  "computation/models/models/counter_machine" @target,
   "computation/models/utils",
   "computation/models/models/recursive_function" @source,
 }

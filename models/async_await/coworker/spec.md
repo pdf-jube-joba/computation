@@ -27,7 +27,7 @@
 
 ## 意味論
 変数は全てグローバルにしておく。goto にしたのは、 pc の数え方が楽だから。
-関数呼び出しはないとちょっとわかりにくかった。 async await がないので、ただの coroutine っぽいものになっている？
+In `coworker`, each task has its own call stack. When a task yields, it returns to the shared queue and any available worker can resume it.
 
 - \(E\) := \(\NT{var} \cup \NT{id} \pfun \N\) ... \(\NT{var}\) のグローバル変数環境
   - \(\NT{var}\) の初期値は全部 \(0\) とする
@@ -84,7 +84,7 @@
 \end{aligned}
 \]
 
-### coroutine 部分
+### Function calls, task creation, and yielding
 \[
 \begin{aligned}
 (M, Q, S, E) &\to^{i \in A} (M, Q, S', E) \\

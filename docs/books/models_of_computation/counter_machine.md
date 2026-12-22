@@ -1,4 +1,4 @@
-プログラミング言語として goto-lang 言語というものを見てみる。
+This chapter introduces the counter machine (`counter_machine`).
 
 この言語は、変数を 
 - 初期化（０を入れる）する

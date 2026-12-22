@@ -1,5 +1,5 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "computation/models/models/async_await/coroutine"
+package "computation/models/models/async_await/coworker"
 
 import {
   "computation/models/definition",

@@ -1,0 +1,20 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "computation/models/compilers/recursive_function/recursive_function_to_counter_machine"
+
+import {
+  "computation/models/definition",
+  "computation/models/models/counter_machine",
+  "computation/models/models/recursive_function",
+  "computation/models/utils",
+}
+
+// Values
+pub fn compiler() -> @definition.Compiler[@recursive_function.Func, @recursive_function.Ainput, @utils.Nat, @counter_machine.Code, @counter_machine.Environment, @counter_machine.Environment]
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

@@ -11,7 +11,7 @@ fn decode_atom(j : Json) -> Atom raise @utils.Fault {
   match @utils.tag_name(j) {
     "Var" => Var(@utils.identifier(@utils.string(@utils.tag_arg(j, 0))))
     "Imm" => Imm(@utils.json_nat(@utils.tag_arg(j, 0)))
-    _ => @utils.error("Invalid coroutine Atom")
+    _ => @utils.error("Invalid coworker Atom")
   }
 }
 
@@ -30,7 +30,7 @@ fn decode_binop(j : Json) -> Binop raise @utils.Fault {
     "Add" => Add
     "Sub" => Sub
     "Mul" => Mul
-    _ => @utils.error("Invalid coroutine Binop")
+    _ => @utils.error("Invalid coworker Binop")
   }
 }
 
@@ -53,7 +53,7 @@ fn decode_aexp(j : Json) -> Aexp raise @utils.Fault {
         decode_binop(@utils.tag_arg(j, 1)),
         decode_aexp(@utils.tag_arg(j, 2)),
       )
-    _ => @utils.error("Invalid coroutine Aexp")
+    _ => @utils.error("Invalid coworker Aexp")
   }
 }
 
@@ -72,7 +72,7 @@ fn decode_relop(j : Json) -> Relop raise @utils.Fault {
     "Eq" => Eq
     "Ne" => Ne
     "Lt" => Lt
-    _ => @utils.error("Invalid coroutine Relop")
+    _ => @utils.error("Invalid coworker Relop")
   }
 }
 
@@ -103,7 +103,7 @@ fn decode_bexp(j : Json) -> Bexp raise @utils.Fault {
     "Or" =>
       Or(decode_bexp(@utils.tag_arg(j, 0)), decode_bexp(@utils.tag_arg(j, 1)))
     "Done" => Done(@utils.identifier(@utils.string(@utils.tag_arg(j, 0))))
-    _ => @utils.error("Invalid coroutine Bexp")
+    _ => @utils.error("Invalid coworker Bexp")
   }
 }
 
@@ -140,6 +140,6 @@ fn decode_stmt(j : Json) -> Stmt raise @utils.Fault {
         @utils.identifier(@utils.string(@utils.tag_arg(j, 1))),
       )
     "Yield" => Yield
-    _ => @utils.error("Invalid coroutine Stmt")
+    _ => @utils.error("Invalid coworker Stmt")
   }
 }

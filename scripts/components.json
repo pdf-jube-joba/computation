@@ -5,14 +5,14 @@
     "package": "models/_example_counter"
   },
   {
+    "name": "counter_machine",
+    "kind": "model",
+    "package": "models/counter_machine"
+  },
+  {
     "name": "goto_lang",
     "kind": "model",
     "package": "models/goto_lang"
-  },
-  {
-    "name": "goto_expr_lang",
-    "kind": "model",
-    "package": "models/goto_expr_lang"
   },
   {
     "name": "brainfuck",
@@ -66,9 +66,9 @@
     "package": "compilers/example_counter_to_example_counter"
   },
   {
-    "name": "recursive_function-goto_lang",
+    "name": "recursive_function-counter_machine",
     "kind": "compiler",
-    "package": "compilers/recursive_function/recursive_function_to_goto_lang"
+    "package": "compilers/recursive_function/recursive_function_to_counter_machine"
   },
   {
     "name": "turing_machine",
@@ -168,9 +168,9 @@
     "package": "models/stg"
   },
   {
-    "name": "coroutine",
+    "name": "coworker",
     "kind": "model",
-    "package": "models/async_await/coroutine"
+    "package": "models/async_await/coworker"
   },
   {
     "name": "tiny_isa",

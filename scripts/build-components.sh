@@ -58,22 +58,48 @@ if $list; then
   exit 0
 fi
 
-expected_bindgen='wit-bindgen-cli 0.63.0'
 version=$(wit-bindgen --version)
-[[ $version == "$expected_bindgen" ]] || fail "Expected $expected_bindgen, found $version"
 mkdir -p -- "$output"
 
 patch_post_return() (
   local file=$1 temporary
   temporary=$(mktemp -d "$file.XXXXXX")
   trap 'rm -f -- "$temporary/ffi.mbt"; rmdir -- "$temporary"' EXIT
-  # wit-bindgen 0.63.0 frees the payload in cabi_post_* but leaves its result record allocated.
+  # Some MoonBit bindings free only the payload. Add the missing free only
+  # for a result record allocated by the corresponding export.
   awk '
-    /^pub fn wasmExport[A-Za-z0-9_]+PostReturn\(p0 : Int\) -> Unit \{$/ { active = 1 }
-    active && /^}$/ { print "      mbt_ffi_free(p0)"; active = 0; patched++ }
+    /^pub fn wasmExport/ {
+      if (active) exit 1
+      name = $3
+      sub(/\(.*/, "", name)
+      if (name ~ /PostReturn$/) {
+        if ($0 !~ /PostReturn\(p0 : Int\) -> Unit \{$/) exit 1
+        sub(/PostReturn$/, "", name)
+        active = 1
+        freed = 0
+      } else pending[name] = 1
+    }
+    /let return_area = mbt_ffi_malloc\(/ { allocated[name] = 1 }
+    active && /mbt_ffi_free[[:space:]]*\(/ && !/mbt_ffi_free\(mbt_ffi_load32\(/ {
+      if (/mbt_ffi_free\([[:space:]]*p0[[:space:]]*\)/) freed = 1
+      else exit 1
+    }
+    active && /^}$/ {
+      if (!(name in pending)) exit 1
+      delete pending[name]
+      if (!freed) {
+        if (!allocated[name]) exit 1
+        print "      mbt_ffi_free(p0)"
+      }
+      active = 0
+      checked++
+    }
     { print }
-    END { if (!patched || active) exit 1 }
-  ' "$file" > "$temporary/ffi.mbt" || fail "Unexpected $expected_bindgen post-return code in $file"
+    END {
+      if (!checked || active) exit 1
+      for (name in pending) exit 1
+    }
+  ' "$file" > "$temporary/ffi.mbt" || fail "Unexpected $version post-return code in $file"
   mv -f -- "$temporary/ffi.mbt" "$file"
 )
 

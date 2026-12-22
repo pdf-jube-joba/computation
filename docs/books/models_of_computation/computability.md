@@ -1,5 +1,5 @@
 # 計算モデルとエミュレーション
-チューリングマシン ・ goto lang ・ ラムダ計算はいずれも再帰関数を計算することができる
+Turing machines, counter machines, and the lambda calculus can all compute recursive functions.
 また、再帰関数自体もそれぞれの計算モデルを再現することができる。
 いずれの場合にせよ入出力の対象は異なるので、
 どういう入力が来たらどう解釈するかを決めておく必要がある。
@@ -9,9 +9,9 @@
 各再帰関数と同じようなふるまいをしているものが対象となる計算モデルの中に存在していれば、
 再帰関数を計算できるといえる。
 
-## 再帰関数を goto 言語で再現する
+## Computing recursive functions with a counter machine
 
-- [] ここに recursive_function-goto_lang をはる
+- [ ] Embed `recursive_function-counter_machine` here.
 
 ## 再帰関数をチューリングマシンで再現する
 

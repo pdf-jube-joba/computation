@@ -11,7 +11,7 @@ fn run_to_halt(session : @runtime.Session) -> String raise {
 
 ///|
 test "numbered branches agree with a structured loop" {
-  let numbered = @runtime.session(@goto_expr_lang.model())
+  let numbered = @runtime.session(@goto_lang.model())
   let structured = @runtime.session(@expr.model())
   let goto_code =
     #|\if !(x > 0) || x + 1 < 1 \goto 4;
@@ -30,7 +30,7 @@ test "numbered branches agree with a structured loop" {
 
 ///|
 test "a snapshot preserves the jump destination and grouped expressions" {
-  let session = @runtime.session(@goto_expr_lang.model())
+  let session = @runtime.session(@goto_lang.model())
   let code =
     #|\goto 2; out := 999;
     #|out := (\if x < 2 \then 3 \else 4) + (\if x = 1 \then 5 \else 6);
@@ -45,7 +45,7 @@ test "a snapshot preserves the jump destination and grouped expressions" {
 
 ///|
 test "jump destinations are natural-number literals" {
-  let session = @runtime.session(@goto_expr_lang.model())
+  let session = @runtime.session(@goto_lang.model())
   for code in ["\\if x = 0 \\goto x", "\\goto 0 + 1", "\\goto -1"] {
     let rejected = try {
       session.make(code, "x = 0")
@@ -61,7 +61,7 @@ test "jump destinations are natural-number literals" {
 
 ///|
 test "runtime input is an arbitrary-precision natural number" {
-  let session = @runtime.session(@goto_expr_lang.model())
+  let session = @runtime.session(@goto_lang.model())
   session.make("\\goto 0;", "")
   let before = session.snapshot()
   for input in ["", "-1", "1.5", "abc"] {

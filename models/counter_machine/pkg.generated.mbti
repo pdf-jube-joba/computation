@@ -1,15 +1,14 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "computation/models/models/goto_expr_lang"
+package "computation/models/models/counter_machine"
 
 import {
   "computation/models/definition",
-  "computation/models/models/structured_lang/expr_lang",
   "computation/models/utils",
   "moonbitlang/core/json",
 }
 
 // Values
-pub fn model() -> @definition.Model[Code, @expr_lang.Environment, @expr_lang.Environment, State]
+pub fn model() -> @definition.Model[Code, Environment, Environment, State]
 
 // Errors
 
@@ -20,10 +19,19 @@ pub(all) struct Code {
 pub impl @definition.Text for Code
 
 pub(all) enum Command {
-  Assign(String, @expr_lang.Aexp)
-  If(@expr_lang.Bexp, @utils.Nat)
-  Goto(@utils.Nat)
+  Clr(String)
+  Inc(String)
+  Dec(String)
+  Cpy(String, String)
+  Ifnz(String, @utils.Nat)
 }
+
+#alias(Ainput)
+#alias(Foutput)
+pub(all) struct Environment {
+  values : Array[(String, @utils.Nat)]
+}
+pub impl @definition.Text for Environment
 
 type State
 pub impl @definition.Render for State

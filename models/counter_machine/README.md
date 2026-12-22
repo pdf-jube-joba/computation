@@ -11,7 +11,7 @@
     環境 \(s[x \rightarrow n]\) を、変数 \(x\) に対しては \(n\) とし、
     それ以外の変数 \(y\) では \(s(y)\) として定める。
 
-goto プログラムは次のテーブルで定義される文の列のこと。
+A counter machine program is a sequence of the following instructions.
 
 | 構文 | 意味 |
 | ---- | ---- |

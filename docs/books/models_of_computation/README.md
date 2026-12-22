@@ -1,7 +1,6 @@
 # 計算モデル
 ## この章でやること
-単純な計算モデルである Turing machine ・ goto プログラム・ラムダ計算を紹介し、
-それらの計算モデルで計算ができる自然数上の関数を述べる。
+This chapter introduces Turing machines, counter machines, and the lambda calculus and explores which functions on natural numbers they can compute.
 
 ## はじめに
 計算とは何かを定式化しているのが計算モデル。

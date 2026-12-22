@@ -9,8 +9,8 @@
       "href": "Turing_machine.md"
     },
     {
-      "title": "goto 言語",
-      "href": "goto_lang.md"
+      "title": "カウンタマシン",
+      "href": "counter_machine.md"
     },
     {
       "title": "ラムダ計算",
