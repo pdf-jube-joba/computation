@@ -1,4 +1,6 @@
-# Pure Lisp
+# Simple Lisp
+
+For lexical closures, see [Lexical Lisp](../lexical_lisp/README.md).
 
 S 式をコードと値の両方に使う、動的スコープの小さな Lisp。
 代入や入出力の副作用はなく、`quote` でコードを値にし、`eval` で値をコードとして評価できる。
@@ -93,7 +95,7 @@ code:
 ```
 
 結果は `(a b c d)`。
-The `pure_lisp` model takes a single S-expression as code and an empty initial input. It ignores runtime input and returns the resulting S-expression when it halts.
+The `simple_lisp` model takes a single S-expression as code and an empty initial input. It ignores runtime input and returns the resulting S-expression when it halts.
 
 評価器は評価・値の返却・関数適用を明示した継続付き抽象機械で、
 一回の step で一つの遷移を進める。`eval` や再帰もこの機械上で実行する。

@@ -4,6 +4,8 @@ enum Sexp {
   Nil
   Symbol(String)
   Cons(Sexp, Sexp)
+  Primitive(String)
+  Closure(Sexp, Array[(String, Sexp)])
 }
 
 ///|
@@ -57,6 +59,8 @@ fn print(s : Sexp) -> String {
   match s {
     Nil => "nil"
     Symbol(s) => s
+    Primitive(name) => "#<primitive " + name + ">"
+    Closure(_, _) => "#<closure>"
     Cons(a, b) => {
       let mut text = "(" + print(a)
       for tail = b {
@@ -176,11 +180,40 @@ fn parse(text : String) -> Sexp raise @utils.Fault {
 }
 
 ///|
-let primitives : Array[String] = ["atom", "eq", "cons", "car", "cdr", "eval"]
+priv enum Dialect {
+  Pure
+  Simple
+  Lexical
+}
 
 ///|
-fn make(code : Sexp, _input : Unit) -> State {
-  { code, control: Eval(code, primitives.map(n => (n, Symbol(n)))), kont: [], }
+let primitives : Array[String] = ["atom", "eq", "cons", "car", "cdr"]
+
+///|
+fn make(code : Sexp, dialect : Dialect) -> State {
+  let env = match dialect {
+    Pure | Simple => {
+      let bindings = primitives.map(n => (n, Symbol(n)))
+      if dialect is Simple {
+        bindings.push(("eval", Symbol("eval")))
+      }
+      bindings
+    }
+    Lexical => primitives.map(n => (n, Primitive(n)))
+  }
+  { code, control: Eval(code, env), kont: [], }
+}
+
+///|
+fn function_value(
+  dialect : Dialect,
+  expression : Sexp,
+  env : Array[(String, Sexp)],
+) -> Sexp {
+  match dialect {
+    Pure | Simple => expression
+    Lexical => Closure(expression, env)
+  }
 }
 
 ///|
@@ -267,6 +300,7 @@ fn truth(b : Bool) -> Sexp {
 
 ///|
 fn apply(
+  dialect : Dialect,
   f : Sexp,
   args : Array[Sexp],
   env : Array[(String, Sexp)],
@@ -284,8 +318,17 @@ fn apply(
     e.append(env)
     Eval(body, e)
   }
+  let primitive = match (dialect, f) {
+    (Simple, Symbol("eval")) => {
+      @utils.require(args.length() == 1, "Wrong number of arguments to eval")
+      return Eval(args[0], env)
+    }
+    (Pure, Symbol(n)) | (Simple, Symbol(n)) | (Lexical, Primitive(n)) =>
+      primitives.contains(n)
+    _ => false
+  }
   match f {
-    Symbol(name) if primitives.contains(name) => {
+    Symbol(name) | Primitive(name) if primitive => {
       @utils.require(
         args.length() == (if name == "eq" || name == "cons" { 2 } else { 1 }),
         "Wrong number of arguments to " + name,
@@ -322,26 +365,41 @@ fn apply(
             },
             env,
           )
-        _ => Eval(args[0], env)
+        _ => @utils.error("Unknown primitive")
       }
     }
-    Cons(Symbol("lambda"), _) => {
-      let (names, body) = lambda(f)
-      bind(names, body, env)
+    _ => {
+      let (expression, base) = match (dialect, f) {
+        (Lexical, Closure(expression, captured)) => (expression, captured)
+        (Pure, _) | (Simple, _) => (f, env)
+        _ => @utils.error("Not a function: " + print(f))
+      }
+      match expression {
+        Cons(Symbol("lambda"), _) => {
+          let (names, body) = lambda(expression)
+          bind(names, body, base)
+        }
+        Cons(Symbol("label"), _) => {
+          let (name, names, body) = labelled(expression)
+          // Install self on application to keep the captured environment acyclic.
+          let e = [(name, f)]
+          e.append(base)
+          bind(names, body, e)
+        }
+        _ => @utils.error("Not a function: " + print(f))
+      }
     }
-    Cons(Symbol("label"), _) => {
-      let (name, names, body) = labelled(f)
-      let e = [(name, f)]
-      e.append(env)
-      bind(names, body, e)
-    }
-    _ => @utils.error("Not a function: " + print(f))
   }
 }
 
 ///|
-fn transition(s : State) -> (Control, Array[Frame]) raise @utils.Fault {
+fn transition(
+  s : State,
+  dialect : Dialect,
+) -> (Control, Array[Frame]) raise @utils.Fault {
   match s.control {
+    Eval(Closure(_, _) | Primitive(_), _) =>
+      @utils.error("Expected an expression")
     Eval(Nil | Symbol("t") as v, env) => (Return(v, env), s.kont)
     Eval(Symbol(name), env) => {
       for pair in env {
@@ -360,11 +418,11 @@ fn transition(s : State) -> (Control, Array[Frame]) raise @utils.Fault {
         }
         Symbol("lambda") => {
           ignore(lambda(expression))
-          (Return(expression, env), s.kont)
+          (Return(function_value(dialect, expression, env), env), s.kont)
         }
         Symbol("label") => {
           ignore(labelled(expression))
-          (Return(expression, env), s.kont)
+          (Return(function_value(dialect, expression, env), env), s.kont)
         }
         Symbol("cond") =>
           branch(
@@ -382,7 +440,7 @@ fn transition(s : State) -> (Control, Array[Frame]) raise @utils.Fault {
         _ => (Eval(op, env), push(Operator(args, env), s.kont))
       }
     }
-    Apply(f, args, env) => (apply(f, args, env), s.kont)
+    Apply(f, args, env) => (apply(dialect, f, args, env), s.kont)
     Return(value, _) => {
       @utils.require(!s.kont.is_empty(), "Evaluation already finished")
       let kont = s.kont[1:].to_owned()
@@ -414,13 +472,14 @@ fn transition(s : State) -> (Control, Array[Frame]) raise @utils.Fault {
 
 ///|
 fn step(
+  dialect : Dialect,
   s : State,
   _input : @utils.Nat,
 ) -> @definition.Transition[State, Foutput] raise @utils.Fault {
   match s.control {
     Return(v, _) if s.kont.is_empty() => @definition.Halt(v)
     _ => {
-      let (control, kont) = transition(s)
+      let (control, kont) = transition(s, dialect)
       @definition.Continue({ ..s, control, kont, })
     }
   }
@@ -429,6 +488,8 @@ fn step(
 ///|
 fn sj(s : Sexp) -> Json {
   match s {
+    Primitive(name) => @utils.tag("Primitive", [@utils.jstr(name)])
+    Closure(expression, env) => @utils.tag("Closure", [sj(expression), ej(env)])
     Nil => @utils.tag("Nil", [])
     Symbol(n) => @utils.tag("Symbol", [@utils.jstr(n)])
     Cons(a, b) => @utils.tag("Cons", [sj(a), sj(b)])
@@ -438,6 +499,8 @@ fn sj(s : Sexp) -> Json {
 ///|
 fn sd(j : Json) -> Sexp raise @utils.Fault {
   match @utils.tag_name(j) {
+    "Primitive" => Primitive(@utils.string(@utils.tag_arg(j, 0)))
+    "Closure" => Closure(sd(@utils.tag_arg(j, 0)), ed(@utils.tag_arg(j, 1)))
     "Nil" => Nil
     "Symbol" => Symbol(@utils.string(@utils.tag_arg(j, 0)))
     "Cons" => Cons(sd(@utils.tag_arg(j, 0)), sd(@utils.tag_arg(j, 1)))
@@ -550,8 +613,23 @@ fn decode(j : Json) -> State raise @utils.Fault {
 }
 
 ///|
-pub fn model() -> @definition.Model[Code, Ainput, Foutput, State] {
-  @definition.Model(make=(code, input) => make(code, input), step=(state, input) => {
-    step(state, input)
+fn model(dialect : Dialect) -> @definition.Model[Code, Ainput, Foutput, State] {
+  @definition.Model(make=(code, _) => make(code, dialect), step=(state, input) => {
+    step(dialect, state, input)
   })
+}
+
+///|
+pub fn simple_lisp() -> @definition.Model[Code, Ainput, Foutput, State] {
+  model(Simple)
+}
+
+///|
+pub fn pure_lisp() -> @definition.Model[Code, Ainput, Foutput, State] {
+  model(Pure)
+}
+
+///|
+pub fn lexical_lisp() -> @definition.Model[Code, Ainput, Foutput, State] {
+  model(Lexical)
 }

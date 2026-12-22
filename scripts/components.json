@@ -30,9 +30,19 @@
     "package": "models/others/ski_calculus"
   },
   {
+    "name": "simple_lisp",
+    "kind": "model",
+    "package": "models/lisp/simple_lisp"
+  },
+  {
     "name": "pure_lisp",
     "kind": "model",
-    "package": "models/pure_lisp"
+    "package": "models/lisp/pure_lisp"
+  },
+  {
+    "name": "lexical_lisp",
+    "kind": "model",
+    "package": "models/lisp/lexical_lisp"
   },
   {
     "name": "cellular_automaton",

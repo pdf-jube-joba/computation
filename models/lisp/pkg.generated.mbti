@@ -1,5 +1,5 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "computation/models/models/pure_lisp"
+package "computation/models/models/lisp"
 
 import {
   "computation/models/definition",
@@ -8,7 +8,11 @@ import {
 }
 
 // Values
-pub fn model() -> @definition.Model[Sexp, Unit, Sexp, State]
+pub fn lexical_lisp() -> @definition.Model[Sexp, Unit, Sexp, State]
+
+pub fn pure_lisp() -> @definition.Model[Sexp, Unit, Sexp, State]
+
+pub fn simple_lisp() -> @definition.Model[Sexp, Unit, Sexp, State]
 
 // Errors
 

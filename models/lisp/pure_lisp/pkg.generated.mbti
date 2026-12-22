@@ -1,0 +1,27 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "computation/models/models/lisp/pure_lisp"
+
+import {
+  "computation/models/definition",
+  "computation/models/models/lisp",
+}
+
+// Values
+pub fn model() -> @definition.Model[@lisp.Sexp, Unit, @lisp.Sexp, @lisp.State]
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+pub type Ainput = Unit
+
+pub using @lisp {type Sexp as Code}
+
+pub using @lisp {type Sexp as Foutput}
+
+pub using @lisp {type Sexp}
+
+pub using @lisp {type State}
+
+// Traits
