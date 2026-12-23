@@ -18,3 +18,21 @@ test "dynamic scope and eval see the caller's bindings" {
     }
   }
 }
+
+///|
+test "snapshot and restore at each evaluation step" {
+  let session = @runtime.session(@simple_lisp.model())
+  session.make("(eval '(cons 'a 'b))", "")
+  for _ in 0..<100 {
+    let snapshot = session.snapshot()
+    ignore(session.render(snapshot))
+    session.restore(snapshot)
+    let result = session.step("0")
+    if result != "{\"kind\":\"continue\"}" {
+      assert_eq(result, "{\"kind\":\"halt\",\"foutput\":\"(a . b)\"}")
+      break
+    }
+  } nobreak {
+    fail("Machine did not halt")
+  }
+}

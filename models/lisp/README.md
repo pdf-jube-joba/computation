@@ -1,6 +1,6 @@
 # Lisp models
 
-All three models share the reader and step-by-step evaluator in this package.
+This package defines S-expressions and their text and JSON representations. Each subpackage implements its own evaluator, machine state, snapshot format, and renderer.
 Choose a model by how it resolves free variables and whether it provides `eval`.
 
 | Model | Scope | Captures the definition environment | Built-in `eval` |

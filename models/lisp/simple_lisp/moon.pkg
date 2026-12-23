@@ -1,6 +1,7 @@
 import {
   "computation/models/definition",
   "computation/models/models/lisp",
+  "computation/models/utils",
 }
 
 import {

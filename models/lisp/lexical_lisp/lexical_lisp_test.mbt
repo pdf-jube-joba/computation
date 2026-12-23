@@ -58,3 +58,21 @@ test "recursive closures, higher-order primitives, and snapshot restore" {
   session.restore(snapshot)
   assert_eq(run(session), expected)
 }
+
+///|
+test "snapshot and restore at each evaluation step" {
+  let session = @runtime.session(@lexical_lisp.model())
+  session.make("((car (cons ((lambda (x) (lambda () x)) 'saved) nil)))", "")
+  for _ in 0..<100 {
+    let snapshot = session.snapshot()
+    ignore(session.render(snapshot))
+    session.restore(snapshot)
+    let result = session.step("0")
+    if result != "{\"kind\":\"continue\"}" {
+      assert_eq(result, "{\"kind\":\"halt\",\"foutput\":\"saved\"}")
+      break
+    }
+  } nobreak {
+    fail("Machine did not halt")
+  }
+}

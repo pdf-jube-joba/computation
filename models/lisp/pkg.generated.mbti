@@ -8,26 +8,27 @@ import {
 }
 
 // Values
-pub fn lexical_lisp() -> @definition.Model[Sexp, Unit, Sexp, State]
+pub fn decode(@json.Json) -> Sexp raise @utils.Fault
 
-pub fn pure_lisp() -> @definition.Model[Sexp, Unit, Sexp, State]
+pub fn elements(Sexp) -> Array[Sexp] raise @utils.Fault
 
-pub fn simple_lisp() -> @definition.Model[Sexp, Unit, Sexp, State]
+pub fn encode(Sexp) -> @json.Json
+
+pub fn list(Array[Sexp], tail? : Sexp) -> Sexp
+
+pub fn print(Sexp) -> String
 
 // Errors
 
 // Types and methods
-#alias(Code)
-#alias(Foutput)
 #derive(Eq)
-type Sexp
+pub(all) enum Sexp {
+  Nil
+  Symbol(String)
+  Cons(Sexp, Sexp)
+}
 pub impl @definition.Text for Sexp
 
-type State
-pub impl @definition.Render for State
-pub impl @definition.Snapshot for State
-
 // Type aliases
-pub type Ainput = Unit
 
 // Traits

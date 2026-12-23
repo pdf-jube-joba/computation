@@ -4,14 +4,19 @@ package "computation/models/models/lisp/pure_lisp"
 import {
   "computation/models/definition",
   "computation/models/models/lisp",
+  "computation/models/utils",
+  "moonbitlang/core/json",
 }
 
 // Values
-pub fn model() -> @definition.Model[@lisp.Sexp, Unit, @lisp.Sexp, @lisp.State]
+pub fn model() -> @definition.Model[@lisp.Sexp, Unit, @lisp.Sexp, State]
 
 // Errors
 
 // Types and methods
+type State
+pub impl @definition.Render for State
+pub impl @definition.Snapshot for State
 
 // Type aliases
 pub type Ainput = Unit
@@ -21,7 +26,5 @@ pub using @lisp {type Sexp as Code}
 pub using @lisp {type Sexp as Foutput}
 
 pub using @lisp {type Sexp}
-
-pub using @lisp {type State}
 
 // Traits
