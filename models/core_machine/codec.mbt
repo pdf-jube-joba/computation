@@ -105,8 +105,6 @@ fn stmt_json(v : Stmt) -> Json {
   match v {
     Assign(v0, v1) => @utils.tag("Assign", [@utils.jstr(v0), rhs_json(v1)])
     Store(v0, v1) => @utils.tag("Store", [place_json(v0), valueexpr_json(v1)])
-    Print(v0) => @utils.tag("Print", [valueexpr_json(v0)])
-    Input(v0) => @utils.tag("Input", [place_json(v0)])
   }
 }
 
@@ -123,8 +121,6 @@ fn decode_stmt(j : Json) -> Stmt raise @utils.Fault {
         decode_place(@utils.tag_arg(j, 0)),
         decode_valueexpr(@utils.tag_arg(j, 1)),
       )
-    "Print" => Print(decode_valueexpr(@utils.tag_arg(j, 0)))
-    "Input" => Input(decode_place(@utils.tag_arg(j, 0)))
     _ => @utils.error("Invalid core machine snapshot")
   }
 }

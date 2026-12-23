@@ -8,20 +8,24 @@ import {
 }
 
 // Values
-pub fn model() -> @definition.Model[Circuit, Unit, Unit, Circuit]
+pub fn model() -> @definition.Model[Circuit, Signals, Signals, State]
 
 // Errors
 
 // Types and methods
 #alias(Code)
 type Circuit
-pub impl @definition.Render for Circuit
-pub impl @definition.Snapshot for Circuit
 pub impl @definition.Text for Circuit
 
-// Type aliases
-pub type Ainput = Unit
+#alias(Ainput)
+#alias(Foutput)
+type Signals
+pub impl @definition.Text for Signals
 
-pub type Foutput = Unit
+type State
+pub impl @definition.Render for State
+pub impl @definition.Snapshot for State
+
+// Type aliases
 
 // Traits

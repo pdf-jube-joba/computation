@@ -111,10 +111,7 @@ fn set(
 }
 
 ///|
-fn step(
-  s : State,
-  _input : @utils.Nat,
-) -> @definition.Transition[State, Foutput] raise @utils.Fault {
+fn step(s : State) -> @definition.Transition[State, Foutput] raise @utils.Fault {
   let pc = @utils.index(s.pc)
   if pc >= s.commands.length() {
     return @definition.Halt(Environment::{ values: s.env, })
@@ -258,7 +255,7 @@ fn render(s : State) -> Array[@definition.Block] {
 
 ///|
 pub fn model() -> @definition.Model[Code, Ainput, Foutput, State] {
-  @definition.Model(make=(code, input) => make(code, input), step=(state, input) => {
-    step(state, input)
+  @definition.Model(make=(code, input) => make(code, input), step=state => {
+    step(state)
   })
 }

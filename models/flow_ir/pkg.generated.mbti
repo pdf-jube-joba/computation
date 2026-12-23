@@ -150,8 +150,6 @@ pub(all) enum Stmt {
   LGet(String)
   HAlloc(ValueExpr, String)
   HFree(ValueExpr)
-  Print(String)
-  Input(PlaceExpr)
 }
 
 #derive(Eq)

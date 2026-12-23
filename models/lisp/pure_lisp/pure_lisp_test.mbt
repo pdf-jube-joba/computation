@@ -3,7 +3,7 @@ fn run(code : String) -> String raise {
   let session = @runtime.session(@pure_lisp.model())
   session.make(code, "")
   for _ in 0..<500 {
-    let result = session.step("0")
+    let result = session.step(0UL)
     if result != "{\"kind\":\"continue\"}" {
       return result
     }
@@ -49,7 +49,7 @@ test "snapshot and restore at each evaluation step" {
     let snapshot = session.snapshot()
     ignore(session.render(snapshot))
     session.restore(snapshot)
-    let result = session.step("0")
+    let result = session.step(0UL)
     if result != "{\"kind\":\"continue\"}" {
       assert_eq(result, "{\"kind\":\"halt\",\"foutput\":\"(a . b)\"}")
       break

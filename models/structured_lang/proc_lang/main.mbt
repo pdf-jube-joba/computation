@@ -314,10 +314,7 @@ fn small(s : State, stmt : Stmt) -> (Stmt, State) raise @utils.Fault {
 }
 
 ///|
-fn step(
-  s : State,
-  __input : @utils.Nat,
-) -> @definition.Transition[State, Foutput] raise @utils.Fault {
+fn step(s : State) -> @definition.Transition[State, Foutput] raise @utils.Fault {
   match s.stmt {
     Return(_) if s.call_stack.is_empty() =>
       @definition.Halt(@a.Environment::{ values: s.global_env, })
@@ -441,7 +438,7 @@ fn decode(j : Json) -> State raise @utils.Fault {
 
 ///|
 pub fn model() -> @definition.Model[Code, Ainput, Foutput, State] {
-  @definition.Model(make=(code, input) => make(code, input), step=(state, input) => {
-    step(state, input)
+  @definition.Model(make=(code, input) => make(code, input), step=state => {
+    step(state)
   })
 }

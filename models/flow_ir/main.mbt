@@ -26,7 +26,6 @@ fn make(code : Code, input : Environment) -> State raise @utils.Fault {
     heap: [],
     next_handle: 1,
     halted: false,
-    printed: [],
   }
 }
 
@@ -107,7 +106,6 @@ fn output(state : State) -> Environment raise @utils.Fault {
 fn execute_statement(
   state : State,
   statement : Stmt,
-  input : @utils.Nat,
 ) -> State raise @utils.Fault {
   match statement {
     Nop => state
@@ -169,22 +167,12 @@ fn execute_statement(
       )
       { ..state, heap: state.heap.filter(entry => entry.0 != handle), }
     }
-    Print(name) =>
-      {
-        ..state,
-        printed: [
-          ..state.printed,
-          @utils.to_bytes(number(state, reg(state, name))),
-        ],
-      }
-    Input(place) => write_key(state, eval_place(state, place), Num(input))
   }
 }
 
 ///|
 fn step(
   state : State,
-  input : @utils.Nat,
 ) -> @definition.Transition[State, Foutput] raise @utils.Fault {
   if state.halted {
     return @definition.Halt(output(state))
@@ -205,7 +193,7 @@ fn step(
   if state.current_line < statements {
     let statement = block.stmts[state.current_line]
     let next = { ..state, current_line: state.current_line + 1, }
-    let next = execute_statement(next, statement, input)
+    let next = execute_statement(next, statement)
     @definition.Continue(next)
   } else if state.current_line < statements + jumps.length() {
     let jump = jumps[state.current_line - statements]
@@ -257,7 +245,6 @@ fn render(state : State) -> Array[@definition.Block] {
     }
   }
   [
-    @definition.titled("printed", @utils.join(state.printed, "")),
     @definition.titled(
       "current_region",
       ":" +
@@ -315,7 +302,7 @@ fn render(state : State) -> Array[@definition.Block] {
 
 ///|
 pub fn model() -> @definition.Model[Code, Ainput, Foutput, State] {
-  @definition.Model(make=(code, input) => make(code, input), step=(state, input) => {
-    step(state, input)
+  @definition.Model(make=(code, input) => make(code, input), step=state => {
+    step(state)
   })
 }

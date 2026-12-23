@@ -62,10 +62,7 @@ fn next_command(s : State) -> Command? {
 }
 
 ///|
-fn step(
-  s : State,
-  _input : @utils.Nat,
-) -> @definition.Transition[State, @expr.Environment] {
+fn step(s : State) -> @definition.Transition[State, @expr.Environment] {
   match next_command(s) {
     None => @definition.Halt(s.env)
     Some(Assign(name, value)) => {
@@ -94,8 +91,7 @@ pub fn model() -> @definition.Model[
   @expr.Environment,
   State,
 ] {
-  @definition.Model(make=(code, env) => { code, pc: @utils.zero(), env, }, step=(
-    state,
-    input,
-  ) => step(state, input))
+  @definition.Model(make=(code, env) => { code, pc: @utils.zero(), env, }, step=state => {
+    step(state)
+  })
 }

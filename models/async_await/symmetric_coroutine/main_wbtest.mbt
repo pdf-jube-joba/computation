@@ -5,7 +5,7 @@ fn run(source : String, input : String) -> String raise @utils.Fault {
   for i = 0; i < 100; i = i + 1 {
     let snapshot = @definition.Snapshot::encode(state)
     state = @definition.Snapshot::decode(snapshot)
-    match step(state, @utils.zero()) {
+    match step(state) {
       Continue(next) => state = next
       Halt(output) => return @definition.Text::print(output)
     }

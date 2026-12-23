@@ -116,7 +116,6 @@ pub fn compiler() -> @definition.Compiler[
   @definition.Compiler(
     compile_code=compile,
     encode_ainput=input => encode_input(input),
-    encode_rinput=input => input,
     decode_foutput=decode_output,
   )
 }

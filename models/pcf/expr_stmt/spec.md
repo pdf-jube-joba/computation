@@ -22,7 +22,6 @@ expr に加えて stmt を入れる場合のメモ
 \\
 \NT{stmt} &\defeq \\
     &| \T{\textbackslash skip} \\
-    &| \T{\textbackslash print} \N &\syntaxname{呼び出し順序確認用} \\
     &| \NT{stmt} \T{;} \NT{stmt} \\
     &| \T{\textbackslash let} \NT{var} \T{:=} \NT{expr} \\
     &| \T{\textbackslash if} \NT{expr} \T{\textbackslash then} \NT{stmt} \T{\textbackslash end} \\
@@ -90,7 +89,6 @@ expr に加えて stmt を入れる場合のメモ
 \text{return}(\T{\textbackslash false}, (\T{\textbackslash if} [] M N, E_0)::K) &\to \text{eval-expr}(N, E_0, K) \\
 \\
 \text{eval-stmt}(\T{\textbackslash skip}, E, K) &\to \text{done}(E, K) \\
-\text{eval-stmt}(\T{\textbackslash print} n, E, K) &\to^{\text{print} n} \text{done}(E, K) \\
 \text{eval-stmt}(s_1 \T{;} s_2, E, K) &\to \text{eval-stmt}(s_1, E, ([] ; s_2, E)::K) \\
 \text{eval-stmt}(\T{\textbackslash let} x \T{:=} M, E, K) &\to \text{eval-expr}(M, E, (\T{\textbackslash let} x \T{:=} [], E)::K) \\
 \text{eval-stmt}(\T{\textbackslash if} M \T{\textbackslash then} s \T{\textbackslash end}, E, K) &\to \text{eval-expr}(M, E, (\T{\textbackslash if} [] \T{\textbackslash then} s \T{\textbackslash end}, E)::K) \\

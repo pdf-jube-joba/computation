@@ -40,10 +40,7 @@ fn bytes_text(values : Array[Int32]) -> String {
 }
 
 ///|
-fn step(
-  s : State,
-  _input : @utils.Nat,
-) -> @definition.Transition[State, Foutput] raise @utils.Fault {
+fn step(s : State) -> @definition.Transition[State, Foutput] raise @utils.Fault {
   @utils.require(
     s.pc >= 0 && s.pc <= s.code.instructions.length(),
     "Invalid instruction pointer",
@@ -144,7 +141,7 @@ fn render(s : State) -> Array[@definition.Block] {
 
 ///|
 pub fn model() -> @definition.Model[Code, Ainput, Foutput, State] {
-  @definition.Model(make=(code, input) => make(code, input), step=(state, input) => {
-    step(state, input)
+  @definition.Model(make=(code, input) => make(code, input), step=state => {
+    step(state)
   })
 }

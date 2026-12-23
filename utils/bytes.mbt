@@ -17,6 +17,6 @@ pub fn to_bytes(n : Nat) -> String raise Fault {
     n = n / nint(256)
   }
   @utf8.decode(Bytes::from_array(bytes), ignore_bom=false) catch {
-    _ => error("print expects valid UTF-8")
+    _ => error("Expected valid UTF-8")
   }
 }

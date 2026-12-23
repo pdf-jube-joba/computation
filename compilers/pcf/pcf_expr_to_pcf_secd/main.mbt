@@ -4,7 +4,6 @@ pub fn compile(e : @s.Expr) -> Array[@target.Instr] raise @utils.Fault {
     @s.Nat(n) => [@target.PushNat(n)]
     @s.Bool(b) => [@target.PushBool(b)]
     @s.Unit => [@target.PushUnit]
-    @s.Print(n) => [@target.Print(n)]
     @s.Var(x) => [@target.Acc(x)]
     @s.BinOp(a, o, b) => {
       let c = compile(a)
@@ -55,7 +54,6 @@ pub fn compiler() -> @definition.Compiler[
   @definition.Compiler(
     compile_code=code => { instructions: compile(code), },
     encode_ainput=input => input,
-    encode_rinput=input => input,
     decode_foutput=output => output,
   )
 }

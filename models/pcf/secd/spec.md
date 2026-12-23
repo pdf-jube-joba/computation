@@ -17,7 +17,6 @@ Code も instruction として、スタックマシン方式になる。
 - \(S\) := \(\text{list} V\)
 - \(I\) :=
   - \(\T{push} (\N | \T{\textbackslash true} | \T{\textbackslash false} | \T{\textbackslash unit})\)
-  - \(\T{print}(n)\)
   - \(\T{acc} (\NT{var})\)
   - \(\T{mkcls}(x, C) \)
   - \(\T{mkrec}(f, x, C)\)
@@ -33,7 +32,6 @@ Code も instruction として、スタックマシン方式になる。
 \[
 \begin{aligned}
 (S, E, \T{push}(c)::C, D) &\to (c::S, E, C, D) \\
-(S, E, \T{print}(n)::C, D) &\to (S, E, C, D) \\
 (S, E, \T{acc}(x)::C, D) &\to (v::S, E, C, D) && v = \text{lookup}(E, x) \\
 (S, E, \T{mkcls}(x, C)::C_2, D) &\to (\text{Fun}(x, C, E)::S, E, C_2, D) \\
 (S, E, \T{mkrec}(f, x, C)::C_2, D) &\to (\text{Rec}(f, x, C, E)::S, E, C_2, D) \\
@@ -55,7 +53,6 @@ Code も instruction として、スタックマシン方式になる。
 \[
   \begin{aligned}
   \LLB c = \N | \T{\textbackslash true} | \T{\textbackslash false} | \T{\textbackslash unit} \RRB &= [\T{push}(c)] \\
-  \LLB \T{print} n \RRB &= \T{print}(n) \\
   \LLB x \in \NT{var} \RRB &= \T{acc}(x) \\
   \LLB \T{fun} x \T{=>} M \RRB &= \T{mkcls}(x, \LLB M \RRB) \\
   \LLB \T{rec} f x \T{=>} M \RRB &= \T{mkrec}(f, x, \LLB M \RRB) \\

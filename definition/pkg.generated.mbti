@@ -7,7 +7,7 @@ import {
 }
 
 // Values
-pub fn[AC : Text, AA : Text, AFO : Text, BC, BA, BFO, CC : Text, CA : Text, CFO : Text] compose(Compiler[AC, AA, AFO, BC, BA, BFO], Compiler[BC, BA, BFO, CC, CA, CFO]) -> Compiler[AC, AA, AFO, CC, CA, CFO]
+pub fn[SC : Text, SI : Text, SO : Text, MC, MI, MO, TC : Text, TI : Text, TO : Text] compose(Compiler[SC, SI, SO, MC, MI, MO], Compiler[MC, MI, MO, TC, TI, TO]) -> Compiler[SC, SI, SO, TC, TI, TO]
 
 pub fn container(String, Array[Block], orientation? : Orientation, display? : Display) -> Block
 
@@ -33,13 +33,12 @@ pub(all) enum Block {
   Graph(title~ : String?, nodes~ : Array[GraphNode], edges~ : Array[GraphEdge])
 }
 
-pub struct Compiler[SC, SA, SFO, TC, TA, TFO] {
+pub struct Compiler[SC, SI, SO, TC, TI, TO] {
   compile_code : (SC) -> TC raise @utils.Fault
-  encode_ainput : (SA) -> TA raise @utils.Fault
-  encode_rinput : (@utils.Nat) -> @utils.Nat raise @utils.Fault
-  decode_foutput : (TFO) -> SFO raise @utils.Fault
+  encode_ainput : (SI) -> TI raise @utils.Fault
+  decode_foutput : (TO) -> SO raise @utils.Fault
 }
-pub fn[SC : Text, SA : Text, SFO : Text, TC : Text, TA : Text, TFO : Text] Compiler::Compiler(compile_code~ : (SC) -> TC raise @utils.Fault, encode_ainput~ : (SA) -> TA raise @utils.Fault, encode_rinput~ : (@utils.Nat) -> @utils.Nat raise @utils.Fault, decode_foutput~ : (TFO) -> SFO raise @utils.Fault) -> Self[SC, SA, SFO, TC, TA, TFO]
+pub fn[SC : Text, SI : Text, SO : Text, TC : Text, TI : Text, TO : Text] Compiler::Compiler(compile_code~ : (SC) -> TC raise @utils.Fault, encode_ainput~ : (SI) -> TI raise @utils.Fault, decode_foutput~ : (TO) -> SO raise @utils.Fault) -> Self[SC, SI, SO, TC, TI, TO]
 
 pub(all) enum Display {
   Inline
@@ -63,20 +62,22 @@ pub(all) struct GraphNode {
   ports : Array[String]
 }
 
-pub struct Model[C, A, FO, S] {
-  make : (C, A) -> S raise @utils.Fault
-  step : (S, @utils.Nat) -> Transition[S, FO] raise @utils.Fault
+pub struct Model[C, I, O, S] {
+  make : (C, I) -> S raise @utils.Fault
+  choice_count : (S) -> UInt64
+  step : (S, UInt64) -> Transition[S, O] raise @utils.Fault
 }
-pub fn[C : Text, A : Text, FO : Text, S : Snapshot + Render] Model::Model(make~ : (C, A) -> S raise @utils.Fault, step~ : (S, @utils.Nat) -> Transition[S, FO] raise @utils.Fault) -> Self[C, A, FO, S]
+pub fn[C : Text, I : Text, O : Text, S : Snapshot + Render] Model::Model(make~ : (C, I) -> S raise @utils.Fault, step~ : (S) -> Transition[S, O] raise @utils.Fault) -> Self[C, I, O, S]
+pub fn[C : Text, I : Text, O : Text, S : Snapshot + Render] Model::with_choices(make~ : (C, I) -> S raise @utils.Fault, choice_count~ : (S) -> UInt64, step~ : (S, UInt64) -> Transition[S, O] raise @utils.Fault) -> Self[C, I, O, S]
 
 pub(all) enum Orientation {
   Vertical
   Horizontal
 }
 
-pub(all) enum Transition[S, FO] {
+pub(all) enum Transition[S, O] {
   Continue(S)
-  Halt(FO)
+  Halt(O)
 }
 
 // Type aliases

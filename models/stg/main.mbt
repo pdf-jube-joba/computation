@@ -320,10 +320,7 @@ fn transition(s : State) -> State raise @utils.Fault {
 }
 
 ///|
-fn step(
-  s : State,
-  _input : @utils.Nat,
-) -> @definition.Transition[State, Foutput] raise @utils.Fault {
+fn step(s : State) -> @definition.Transition[State, Foutput] raise @utils.Fault {
   match s.control {
     Return(v) if s.arguments.is_empty() && s.stack.is_empty() =>
       @definition.Halt(v)

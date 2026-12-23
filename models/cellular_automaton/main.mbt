@@ -63,7 +63,6 @@ fn elementary_make(code : Rule, input : Row) -> Elementary raise @utils.Fault {
 ///|
 fn elementary_step(
   s : Elementary,
-  _input : @utils.Nat,
 ) -> @definition.Transition[Elementary, Unit] raise @utils.Fault {
   @utils.require(s.generation < 2147483647, "Generation overflow")
   fn at(i) {
@@ -122,10 +121,10 @@ fn elementary_decode(j : Json) -> Elementary raise @utils.Fault {
 
 ///|
 pub fn model() -> @definition.Model[Rule, Row, Unit, Elementary] {
-  @definition.Model(make=(code, input) => elementary_make(code, input), step=(
-    state,
-    input,
-  ) => elementary_step(state, input))
+  @definition.Model(
+    make=(code, input) => elementary_make(code, input),
+    step=elementary_step,
+  )
 }
 
 ///|
@@ -153,10 +152,7 @@ fn life_make(_code : Unit, input : Grid) -> Life raise @utils.Fault {
 }
 
 ///|
-fn life_step(
-  s : Life,
-  _input : @utils.Nat,
-) -> @definition.Transition[Life, Unit] raise @utils.Fault {
+fn life_step(s : Life) -> @definition.Transition[Life, Unit] raise @utils.Fault {
   @utils.require(s.generation < 2147483647, "Generation overflow")
   let height = s.cells.length()
   let width = s.cells[0].length()
@@ -204,8 +200,8 @@ fn life_decode(j : Json) -> Life raise @utils.Fault {
 
 ///|
 pub fn life_model() -> @definition.Model[Unit, Grid, Unit, Life] {
-  @definition.Model(make=(code, input) => life_make(code, input), step=(
-    state,
-    input,
-  ) => life_step(state, input))
+  @definition.Model(
+    make=(code, input) => life_make(code, input),
+    step=life_step,
+  )
 }

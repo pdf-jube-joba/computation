@@ -139,10 +139,7 @@ fn push(f : Frame, stack : Array[Frame]) -> Array[Frame] {
 }
 
 ///|
-fn step(
-  s : State,
-  _input : @utils.Nat,
-) -> @definition.Transition[State, Foutput] raise @utils.Fault {
+fn step(s : State) -> @definition.Transition[State, Foutput] raise @utils.Fault {
   let next = match s.exec {
     Stmt(Nop) => { ..s, exec: Result(Normal), }
     Stmt(Seq(a, b)) =>
@@ -343,8 +340,8 @@ fn decode(j : Json) -> State raise @utils.Fault {
 
 ///|
 pub fn model() -> @definition.Model[Code, Ainput, Foutput, State] {
-  @definition.Model(make=(code, input) => make(code, input), step=(state, input) => {
-    step(state, input)
+  @definition.Model(make=(code, input) => make(code, input), step=state => {
+    step(state)
   })
 }
 

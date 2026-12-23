@@ -232,13 +232,32 @@ fn redexes(t : Term) -> Array[Term] {
 }
 
 ///|
+fn redex_count(t : Term) -> UInt64 {
+  match t {
+    Var(_) => 0UL
+    Abs(_, b) => redex_count(b)
+    App(a, b) =>
+      (if a is Abs(_, _) { 1UL } else { 0UL }) + redex_count(a) + redex_count(b)
+  }
+}
+
+///|
+fn has_redex(t : Term) -> Bool {
+  match t {
+    Var(_) => false
+    Abs(_, b) => has_redex(b)
+    App(Abs(_, _), _) => true
+    App(a, b) => has_redex(a) || has_redex(b)
+  }
+}
+
+///|
 fn step(
-  t : Term,
-  input : @utils.Nat,
+  term : Term,
+  selected : UInt64,
 ) -> @definition.Transition[Term, Foutput] raise @utils.Fault {
-  let index : Ref[@utils.Nat] = { val: input, }
+  let mut index = selected
   let done : Ref[Bool] = { val: false, }
-  let next : Ref[Int32] = { val: max_id(t) + 1, }
   fn visit(t : Term) -> Term {
     if done.val {
       return t
@@ -249,14 +268,15 @@ fn step(
       App(a, b) => {
         match a {
           Abs(_, _) => {
-            if index.val.is_zero() {
+            if index == 0UL {
               done.val = true
+              let next : Ref[Int32] = { val: max_id(term) + 1, }
               match freshen_bound(a, next) {
                 Abs(v, body) => return substitute(body, v.id, b)
                 _ => ()
               }
             }
-            index.val = @utils.pred(index.val)
+            index -= 1UL
           }
           _ => ()
         }
@@ -265,12 +285,15 @@ fn step(
       }
     }
   }
-  let t = visit(t)
-  @utils.require(done.val, "No redex found at the given index")
-  if redexes(t).is_empty() {
-    @definition.Halt(t)
-  } else {
+  let t = visit(term)
+  @utils.require(
+    done.val || selected == 0UL,
+    "No redex found at the given index",
+  )
+  if done.val && has_redex(t) {
     @definition.Continue(t)
+  } else {
+    @definition.Halt(t)
   }
 }
 
@@ -410,7 +433,9 @@ fn decode(j : Json) -> Term raise @utils.Fault {
 
 ///|
 pub fn model() -> @definition.Model[Code, Ainput, Foutput, Term] {
-  @definition.Model(make=(code, input) => make(code, input), step=(state, input) => {
-    step(state, input)
-  })
+  @definition.Model::with_choices(
+    make=(code, input) => make(code, input),
+    choice_count=term => redex_count(term).max(1UL),
+    step~,
+  )
 }

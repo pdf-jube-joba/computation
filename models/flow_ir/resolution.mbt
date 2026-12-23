@@ -146,9 +146,8 @@ pub fn build_resolution(c : Code) -> Resolution {
             place(p)
             value(v)
           }
-          Pop(r) | LGet(r) | Print(r) => register(r)
+          Pop(r) | LGet(r) => register(r)
           Push(v) | HFree(v) => value(v)
-          Input(p) => place(p)
           Nop => ()
         }
       }

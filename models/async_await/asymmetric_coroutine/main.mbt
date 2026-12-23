@@ -56,10 +56,7 @@ fn make(code : Program, input : Environment) -> State {
 }
 
 ///|
-fn step(
-  s : State,
-  _input : @utils.Nat,
-) -> @definition.Transition[State, Environment] raise @utils.Fault {
+fn step(s : State) -> @definition.Transition[State, Environment] raise @utils.Fault {
   let task = s.code.tasks[s.active]
   let frame = s.frames[s.active]
   if frame.pc == task.body.length() {
@@ -97,7 +94,7 @@ pub type Foutput = Environment
 
 ///|
 pub fn model() -> @definition.Model[Code, Ainput, Foutput, State] {
-  @definition.Model(make=(code, input) => make(code, input), step=(s, input) => {
-    step(s, input)
+  @definition.Model(make=(code, input) => make(code, input), step=s => {
+    step(s)
   })
 }

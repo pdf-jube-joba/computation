@@ -1,7 +1,7 @@
 [[Model]]
 [[Compiler]]
 
-Compilation preserves the order of printed values and may change the number of steps.
+Compilation preserves the final result and may change the number of steps.
 
 ## 構文
 \[
@@ -13,7 +13,6 @@ Compilation preserves the order of printed values and may change the number of s
 \NT{expr} &\defeq \\
   &| \T{\LP} \NT{expr} \T{\RP} & \syntaxname{結合順序の制御用} \\
   &| \N | \T{\textbackslash true} | \T{\textbackslash false} | \T{\textbackslash unit} \\
-  &| \T{\textbackslash print} \N &\syntaxname{呼び出し順序確認用} \\
   &| \NT{var} \\
   &| \NT{expr} \NT{binop} \NT{expr} \\
   &| \NT{unop} \NT{expr} \\
@@ -26,7 +25,7 @@ Compilation preserves the order of printed values and may change the number of s
 
 ## 意味論
 reduction の列で意味論が定義できる。
-Evaluation is call by value. `\print n` appends `n` to the state’s print history and returns `\unit`.
+Evaluation is call by value.
 - if では分岐判定部分を簡約して、値が得られたらそのまま適用する。分岐先は簡約しない。
 - これとは逆に、 `&&` は strict である。
 - 関数適用だけ違って、関数部分も引数部分も値にすること。
@@ -39,7 +38,6 @@ Evaluation is call by value. `\print n` appends `n` to the state’s print histo
 
 \[
 \begin{aligned}
-\T{\textbackslash print} (n \in \N) & \to^{\text{print} n} \T{\textbackslash unit} \\
 M \NT{binop} N &\to M' \NT{binop} N && M \to M' \\
 V \NT{binop} N &\to V \NT{binop} N' && N \to N' \\
 V \NT{binop} V' &\to V'' && V, V' \in \text{domain} \NT{binop} \\

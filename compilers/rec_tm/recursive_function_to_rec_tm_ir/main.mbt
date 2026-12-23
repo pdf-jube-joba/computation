@@ -495,7 +495,6 @@ pub fn compiler() -> @definition.Compiler[
   @definition.Compiler(
     compile_code=compile,
     encode_ainput=input => @encoding.encode_tuple(input.values),
-    encode_rinput=input => input,
     decode_foutput=@encoding.decode_number,
   )
 }

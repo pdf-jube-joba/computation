@@ -4,8 +4,13 @@ pub fn make(code : String, ainput : String) -> Result[Unit, String] {
 }
 
 ///|
-pub fn step(rinput : String) -> Result[String, String] {
-  try Ok(machine.step(rinput)) catch { @utils.Fault(message) => Err(message) }
+pub fn choice_count() -> Result[UInt64, String] {
+  try Ok(machine.choice_count()) catch { @utils.Fault(message) => Err(message) }
+}
+
+///|
+pub fn step(index : UInt64) -> Result[String, String] {
+  try Ok(machine.step(index)) catch { @utils.Fault(message) => Err(message) }
 }
 
 ///|

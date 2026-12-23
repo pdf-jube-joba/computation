@@ -216,7 +216,6 @@ pub fn compiler() -> @definition.Compiler[
       let next : Ref[Int32] = { val: 0, }
       { values: input.values.map(n => church(next, @utils.index(n))), }
     },
-    encode_rinput=_ => @utils.zero(),
     decode_foutput=decode_number,
   )
 }

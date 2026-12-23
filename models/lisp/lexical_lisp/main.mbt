@@ -304,10 +304,7 @@ fn transition(s : State) -> (Control, Array[Frame]) raise @utils.Fault {
 }
 
 ///|
-fn step(
-  s : State,
-  _input : @utils.Nat,
-) -> @definition.Transition[State, Sexp] raise @utils.Fault {
+fn step(s : State) -> @definition.Transition[State, Sexp] raise @utils.Fault {
   match s.control {
     Return(v, _) if s.kont.is_empty() => @definition.Halt(display(v))
     _ => {

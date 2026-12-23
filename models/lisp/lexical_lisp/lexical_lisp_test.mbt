@@ -1,7 +1,7 @@
 ///|
 fn run(session : @runtime.Session) -> String raise {
   for _ in 0..<500 {
-    let result = session.step("0")
+    let result = session.step(0UL)
     if result != "{\"kind\":\"continue\"}" {
       return result
     }
@@ -49,7 +49,7 @@ test "recursive closures, higher-order primitives, and snapshot restore" {
     #| car '((a b) (c d)))
   session.make(code, "")
   for _ in 0..<20 {
-    ignore(session.step("0"))
+    ignore(session.step(0UL))
   }
   let snapshot = session.snapshot()
   ignore(session.render(snapshot))
@@ -67,7 +67,7 @@ test "snapshot and restore at each evaluation step" {
     let snapshot = session.snapshot()
     ignore(session.render(snapshot))
     session.restore(snapshot)
-    let result = session.step("0")
+    let result = session.step(0UL)
     if result != "{\"kind\":\"continue\"}" {
       assert_eq(result, "{\"kind\":\"halt\",\"foutput\":\"saved\"}")
       break

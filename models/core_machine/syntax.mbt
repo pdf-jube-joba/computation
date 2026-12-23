@@ -31,8 +31,6 @@ pub(all) enum Rhs {
 pub(all) enum Stmt {
   Assign(String, Rhs)
   Store(Place, ValueExpr)
-  Print(ValueExpr)
-  Input(Place)
 }
 
 ///|
@@ -141,11 +139,7 @@ fn read_rhs(p : @utils.Parser) -> Rhs raise @utils.Fault {
 
 ///|
 fn read_stmt(p : @utils.Parser) -> Stmt raise @utils.Fault {
-  let s = if p.eat_keyword("print") {
-    Print(read_value(p))
-  } else if p.eat_keyword("input") {
-    Input(read_place(p))
-  } else if p.peek() == @utils.Symbol('%') {
+  let s = if p.peek() == @utils.Symbol('%') {
     let r = reg(p)
     p.expect_text(":=")
     Assign(r, read_rhs(p))

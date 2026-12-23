@@ -115,8 +115,6 @@ fn stmt_json(v : Stmt) -> Json {
     HAlloc(v0, v1) =>
       @utils.tag("HAlloc", [valueexpr_json(v0), @utils.jstr(v1)])
     HFree(v0) => @utils.tag("HFree", [valueexpr_json(v0)])
-    Print(v0) => @utils.tag("Print", [@utils.jstr(v0)])
-    Input(v0) => @utils.tag("Input", [placeexpr_json(v0)])
   }
 }
 
@@ -155,8 +153,6 @@ fn decode_stmt(j : Json) -> Stmt raise @utils.Fault {
         @utils.identifier(@utils.string(@utils.tag_arg(j, 1))),
       )
     "HFree" => HFree(decode_valueexpr(@utils.tag_arg(j, 0)))
-    "Print" => Print(@utils.identifier(@utils.string(@utils.tag_arg(j, 0))))
-    "Input" => Input(decode_placeexpr(@utils.tag_arg(j, 0)))
     _ => @utils.error("Invalid flow IR snapshot")
   }
 }
@@ -393,7 +389,6 @@ fn[T] decode_id_pairs(
 ///|
 fn encode(s : State) -> Json {
   @utils.object([
-    ("printed", @utils.jarray(s.printed.map(@utils.jstr))),
     ("code", code_json(s.code)),
     ("current_region", @utils.jint(s.current_region)),
     ("current_block", @utils.jint(s.current_block)),
@@ -418,7 +413,6 @@ fn decode(j : Json) -> State raise @utils.Fault {
     "Inconsistent name resolution in snapshot",
   )
   let s = {
-    printed: @utils.snapshot_array(j, "printed").map(@utils.string),
     code,
     resolution,
     current_region: @utils.int(@utils.field(j, "current_region")),

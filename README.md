@@ -2,16 +2,23 @@
 計算モデルとコンパイラのいろいろ
 
 ## 実装について
-Moonbit で書いてる。
-Component builds require Bash, jq, MoonBit, wit-bindgen-cli with MoonBit support, and wasm-tools. The build uses the first `wit-bindgen` on `PATH` and checks the generated post-return code for compatibility. Web builds also use Node.js and jco.
+プログラムは moonbit で書いてる
+
+## wasm component のビルドに必要なもの
+- Node.js, MoonBit, wit-bindgen-cli 0.63.0, and wasm-tools
+
 計算モデルやコンパイラは wasm component にコンパイルされて、その規約は `computation.wit` にある。
+`make components` runs `scripts/build-components.mjs`.
+ちょっとテンプレートっぽいことをやっているので、普通に moonbit でビルドしようとするのが厳しかったはず。
+
+## web 用に component を変換する
+- Bash, Node.js, and jco
 
 ## ビルド
-Use `bash scripts/build-components.sh` to build Components, or pass `--list` to see the available entries. Build Web assets with `node scripts/build.mjs --target=web`.
 ソースコードを AI が見れば使い方は分かると思うので、解説は書かない。
 （ **書かない** と明示しないと AI が勝手に書いちゃう。）
 
-Component output: `target/component/<name>.wasm`. Web output: `target/web/`. Use `--out-dir PATH` to override the selected target's output directory.
+Use `make` to run both stages or `make web` to convert existing Components. The default directories are `target/component/` and `target/web/`. Override them with `COMPONENT_DIR` and `WEB_DIR`.
 
 ## wasm component
 1インスタンスが1マシンとする。
@@ -20,7 +27,8 @@ Component output: `target/component/<name>.wasm`. Web output: `target/web/`. Use
 | 関数 | 動作 |
 | --- | --- |
 | `make(code, ainput)` | プログラムと初期入力を解析し、状態を作る |
-| `step(rinput)` | Advance one step with a decimal natural number and return the JSON shown below |
+| `choice-count()` | u64 で可能な遷移先の数を返す |
+| `step(index)` | u64 を指定して遷移先を指定（`choice-count()` 未満であるべき）すると、 JSON で結果が返ってくる（形は後述） |
 | `snapshot()` | 現在の状態を文字列として返す |
 | `restore(snapshot)` | 保存した状態を復元する |
 | `render(snapshot)` | 渡された状態を描画用 JSON 文字列にする |
@@ -30,7 +38,7 @@ Component output: `target/component/<name>.wasm`. Web output: `target/web/`. Use
 {"kind":"halt","foutput":"最終出力"}
 ```
 
-Use `0` for models that ignore runtime input. The string argument represents an arbitrary-precision natural number. Invalid input leaves the machine state intact.
+`choice-count()` reads the current state. A deterministic action, including halting, counts as one choice. Valid indices satisfy `0 <= index < choice-count()`. An invalid index returns an error without advancing the machine. The selected action may still report a program error.
 
 作成直後と停止後は未初期化で、`step` / `snapshot` はエラーになる。
 成功した `make` / `restore` / `step` だけが状態を更新し、停止すると状態を破棄する。
@@ -38,5 +46,5 @@ Use `0` for models that ignore runtime input. The string argument represents an 
 
 ## compiler
 
-`compile-code`、`encode-ainput`、`encode-rinput`、`decode-foutput`。
+`compile-code`, `encode-ainput`, and `decode-foutput`.
 いずれも文字列を受け取り、変換後の文字列またはエラーを返す。

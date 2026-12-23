@@ -33,7 +33,6 @@ closure だけ環境が値の中に入っているので、 paring の方法が�
 \text{eval}(\T{\textbackslash fun} x \T{=>} M, E, K) &\to \text{return}(\text{Fun}(x, M, E), K) \\
 \text{eval}(\T{\textbackslash rec} f x \T{:=} M, E, K) &\to \text{return}(\text{Rec}(f, x, M, E), K) \\
 \\
-\text{eval}(\T{\textbackslash print} n, E, K) &\to^{\text{print} n} \text{return}(\T{\textbackslash unit}, K) \\
 \\
 \text{eval}(x, E, K) &\to \text{return}(\text{lookup}(E, x), K) \\
 \text{eval}(M \NT{binop} N, E, K) &\to \text{eval}(M, E, ([] \NT{binop} N, E) ::K) \\

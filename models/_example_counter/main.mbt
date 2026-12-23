@@ -50,24 +50,20 @@ fn make(code : Count, _input : Unit) -> Count {
 ///|
 fn step(
   state : Count,
-  input : @utils.Nat,
+  index : UInt64,
 ) -> @definition.Transition[Count, Unit] raise @utils.Fault {
   let count = state.value
-  match input.to_string() {
-    "0" => {
-      @utils.require(count < 4294967295U, "Counter overflow")
-      let next = count + 1
-      if next >= 10 {
-        @definition.Halt(())
-      } else {
-        @definition.Continue({ value: next, })
-      }
+  if index == 0UL {
+    @utils.require(count < 4294967295U, "Counter overflow")
+    let next = count + 1
+    if next >= 10 {
+      @definition.Halt(())
+    } else {
+      @definition.Continue({ value: next, })
     }
-    "1" => {
-      @utils.require(count > 0, "Count cannot be negative")
-      @definition.Continue({ value: count - 1, })
-    }
-    _ => @utils.error("Expected 0 (increment) or 1 (decrement)")
+  } else {
+    @utils.require(count > 0, "Count cannot be negative")
+    @definition.Continue({ value: count - 1, })
   }
 }
 
@@ -93,7 +89,9 @@ fn render(count : UInt32) -> Array[@definition.Block] {
 
 ///|
 pub fn model() -> @definition.Model[Code, Ainput, Foutput, Count] {
-  @definition.Model(make=(code, input) => make(code, input), step=(state, input) => {
-    step(state, input)
-  })
+  @definition.Model::with_choices(
+    make=(code, input) => make(code, input),
+    choice_count=_ => 2UL,
+    step~,
+  )
 }

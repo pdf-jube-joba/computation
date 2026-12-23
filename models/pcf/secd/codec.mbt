@@ -4,7 +4,6 @@ fn instr_snapshot_json(v : Instr) -> Json {
     PushNat(v0) => @utils.tag("PushNat", [@utils.jstr(v0.to_string())])
     PushBool(v0) => @utils.tag("PushBool", [@utils.jbool(v0)])
     PushUnit => @utils.tag("PushUnit", [])
-    Print(v0) => @utils.tag("Print", [@utils.jstr(v0.to_string())])
     Acc(v0) => @utils.tag("Acc", [@utils.jstr(v0)])
     MkCls(v0, v1) =>
       @utils.tag("MkCls", [
@@ -35,7 +34,6 @@ fn decode_instr(j : Json) -> Instr raise @utils.Fault {
     "PushNat" => PushNat(@utils.json_nat(@utils.tag_arg(j, 0)))
     "PushBool" => PushBool(@utils.boolean(@utils.tag_arg(j, 0)))
     "PushUnit" => PushUnit
-    "Print" => Print(@utils.json_nat(@utils.tag_arg(j, 0)))
     "Acc" => Acc(@utils.identifier(@utils.string(@utils.tag_arg(j, 0))))
     "MkCls" =>
       MkCls(

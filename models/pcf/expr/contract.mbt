@@ -22,6 +22,5 @@ pub impl @definition.Render for State with fn render(s) {
   [
     @definition.titled("code", @s.print(s.code)),
     @definition.titled("current", @s.print(s.expr)),
-    @s.render_print_history(s.printed),
   ]
 }

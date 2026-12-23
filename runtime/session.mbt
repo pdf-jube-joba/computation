@@ -1,26 +1,44 @@
 ///|
 pub struct Session {
   make : (String, String) -> Unit raise @utils.Fault
-  step : (String) -> String raise @utils.Fault
+  choice_count : () -> UInt64 raise @utils.Fault
+  step : (UInt64) -> String raise @utils.Fault
   snapshot : () -> String raise @utils.Fault
   restore : (String) -> Unit raise @utils.Fault
   render : (String) -> String raise @utils.Fault
 }
 
 ///|
+priv struct ActiveState[S] {
+  value : S
+  mut count : UInt64?
+}
+
+///|
 pub fn[
   C : @definition.Text,
-  A : @definition.Text,
-  FO : @definition.Text,
+  I : @definition.Text,
+  O : @definition.Text,
   S : @definition.Snapshot + @definition.Render,
 ] session(
-  model : @definition.Model[C, A, FO, S],
+  model : @definition.Model[C, I, O, S],
 ) -> Session {
-  let state : Ref[S?] = { val: None, }
-  fn current() -> S raise @utils.Fault {
+  let state : Ref[ActiveState[S]?] = { val: None, }
+  fn current() -> ActiveState[S] raise @utils.Fault {
     match state.val {
       Some(value) => value
       None => @utils.error("No active machine; call make first")
+    }
+  }
+  fn count_choices(active : ActiveState[S]) -> UInt64 raise @utils.Fault {
+    match active.count {
+      Some(count) => count
+      None => {
+        let count = (model.choice_count)(active.value)
+        @utils.require(count > 0UL, "Expected a positive transition count")
+        active.count = Some(count)
+        count
+      }
     }
   }
   {
@@ -29,13 +47,20 @@ pub fn[
         @definition.Text::parse(code),
         @definition.Text::parse(input),
       )
-      state.val = Some(value)
+      state.val = Some({ value, count: None, })
     },
-    step: input => {
-      match (model.step)(current(), @utils.nat(input)) {
+    choice_count: () => count_choices(current()),
+    step: index => {
+      let before = current()
+      let count = count_choices(before)
+      @utils.require(
+        index < count,
+        "Choice index \{index} out of range for \{count} choices",
+      )
+      match (model.step)(before.value, index) {
         @definition.Continue(next) => {
           let response = @utils.object([("kind", @utils.jstr("continue"))]).stringify()
-          state.val = Some(next)
+          state.val = Some({ value: next, count: None, })
           response
         }
         @definition.Halt(output) => {
@@ -48,10 +73,10 @@ pub fn[
         }
       }
     },
-    snapshot: () => @definition.Snapshot::encode(current()).stringify(),
+    snapshot: () => @definition.Snapshot::encode(current().value).stringify(),
     restore: text => {
       let value = @definition.Snapshot::decode(@utils.parse_json(text))
-      state.val = Some(value)
+      state.val = Some({ value, count: None, })
     },
     render: text => {
       let value : S = @definition.Snapshot::decode(@utils.parse_json(text))
@@ -64,20 +89,19 @@ pub fn[
 pub(all) struct CompilerSession {
   compile_code : (String) -> String raise @utils.Fault
   encode_ainput : (String) -> String raise @utils.Fault
-  encode_rinput : (String) -> String raise @utils.Fault
   decode_foutput : (String) -> String raise @utils.Fault
 }
 
 ///|
 pub fn[
   SC : @definition.Text,
-  SA : @definition.Text,
-  SFO : @definition.Text,
+  SI : @definition.Text,
+  SO : @definition.Text,
   TC : @definition.Text,
-  TA : @definition.Text,
-  TFO : @definition.Text,
+  TI : @definition.Text,
+  TO : @definition.Text,
 ] compiler_session(
-  compiler : @definition.Compiler[SC, SA, SFO, TC, TA, TFO],
+  compiler : @definition.Compiler[SC, SI, SO, TC, TI, TO],
 ) -> CompilerSession {
   {
     compile_code: text => {
@@ -88,11 +112,6 @@ pub fn[
     encode_ainput: text => {
       @definition.Text::print(
         (compiler.encode_ainput)(@definition.Text::parse(text)),
-      )
-    },
-    encode_rinput: text => {
-      @definition.Text::print(
-        (compiler.encode_rinput)(@definition.Text::parse(text)),
       )
     },
     decode_foutput: text => {
@@ -113,11 +132,16 @@ pub fn Session::make(
 }
 
 ///|
+pub fn Session::choice_count(self : Session) -> UInt64 raise @utils.Fault {
+  (self.choice_count)()
+}
+
+///|
 pub fn Session::step(
   self : Session,
-  input : String,
+  index : UInt64,
 ) -> String raise @utils.Fault {
-  (self.step)(input)
+  (self.step)(index)
 }
 
 ///|

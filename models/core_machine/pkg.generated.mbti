@@ -94,8 +94,6 @@ pub impl @definition.Snapshot for State
 pub(all) enum Stmt {
   Assign(String, Rhs)
   Store(Place, ValueExpr)
-  Print(ValueExpr)
-  Input(Place)
 }
 
 pub(all) enum ValueExpr {

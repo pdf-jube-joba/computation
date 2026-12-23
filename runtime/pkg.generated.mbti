@@ -7,9 +7,9 @@ import {
 }
 
 // Values
-pub fn[SC : @definition.Text, SA : @definition.Text, SFO : @definition.Text, TC : @definition.Text, TA : @definition.Text, TFO : @definition.Text] compiler_session(@definition.Compiler[SC, SA, SFO, TC, TA, TFO]) -> CompilerSession
+pub fn[SC : @definition.Text, SI : @definition.Text, SO : @definition.Text, TC : @definition.Text, TI : @definition.Text, TO : @definition.Text] compiler_session(@definition.Compiler[SC, SI, SO, TC, TI, TO]) -> CompilerSession
 
-pub fn[C : @definition.Text, A : @definition.Text, FO : @definition.Text, S : @definition.Snapshot + @definition.Render] session(@definition.Model[C, A, FO, S]) -> Session
+pub fn[C : @definition.Text, I : @definition.Text, O : @definition.Text, S : @definition.Snapshot + @definition.Render] session(@definition.Model[C, I, O, S]) -> Session
 
 // Errors
 
@@ -17,22 +17,23 @@ pub fn[C : @definition.Text, A : @definition.Text, FO : @definition.Text, S : @d
 pub(all) struct CompilerSession {
   compile_code : (String) -> String raise @utils.Fault
   encode_ainput : (String) -> String raise @utils.Fault
-  encode_rinput : (String) -> String raise @utils.Fault
   decode_foutput : (String) -> String raise @utils.Fault
 }
 
 pub struct Session {
   make : (String, String) -> Unit raise @utils.Fault
-  step : (String) -> String raise @utils.Fault
+  choice_count : () -> UInt64 raise @utils.Fault
+  step : (UInt64) -> String raise @utils.Fault
   snapshot : () -> String raise @utils.Fault
   restore : (String) -> Unit raise @utils.Fault
   render : (String) -> String raise @utils.Fault
 }
+pub fn Session::choice_count(Self) -> UInt64 raise @utils.Fault
 pub fn Session::make(Self, String, String) -> Unit raise @utils.Fault
 pub fn Session::render(Self, String) -> String raise @utils.Fault
 pub fn Session::restore(Self, String) -> Unit raise @utils.Fault
 pub fn Session::snapshot(Self) -> String raise @utils.Fault
-pub fn Session::step(Self, String) -> String raise @utils.Fault
+pub fn Session::step(Self, UInt64) -> String raise @utils.Fault
 
 // Type aliases
 
