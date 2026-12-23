@@ -183,6 +183,16 @@
     "package": "models/async_await/coworker"
   },
   {
+    "name": "symmetric_coroutine",
+    "kind": "model",
+    "package": "models/async_await/symmetric_coroutine"
+  },
+  {
+    "name": "asymmetric_coroutine",
+    "kind": "model",
+    "package": "models/async_await/asymmetric_coroutine"
+  },
+  {
     "name": "tiny_isa",
     "kind": "model",
     "package": "models/tiny_isa/isa"
