@@ -79,6 +79,7 @@ test "control must return to the entry task before termination" {
 test "reject invalid transfers and declarations before execution" {
   for
     source in [
+      "\\task a { \\if x == 0 \\then { \\nop; } } a", "\\task a { \\if x == 0 { \\nop; } \\else {} } a",
       "\\task a {} b", "\\task a {} \\task a {} a", "\\task a { \\jump b; } a", "\\task a { \\yield; } a",
     ] {
     let result : Result[Program, _] = Ok(@definition.Text::parse(source)) catch {
@@ -86,4 +87,40 @@ test "reject invalid transfers and declarations before execution" {
     }
     guard result is Err(_) else { fail(source) }
   }
+}
+
+///|
+test "branches resume after transfers inside a loop" {
+  let source =
+    #|\task a {
+    #|  \while x < 2 {
+    #|    \if x == 0 \then {
+    #|      \jump b;
+    #|      x = x + 1;
+    #|    } \else {
+    #|      \if \get ready == 1 \then { \nop; } \else { x = 10; };
+    #|      \jump b;
+    #|      x = x + \get ready;
+    #|    }
+    #|  }
+    #|}
+    #|\task b {
+    #|  \if 1 == 1 \then {
+    #|    \set ready <- 1;
+    #|    \jump a;
+    #|    \set ready <- 2;
+    #|  } \else { \nop; }
+    #|  \jump a;
+    #|}
+    #|a
+  assert_eq(run(source, "x = 0"), "x = 3\n")
+}
+
+///|
+test "nop takes one step and preserves the input" {
+  let code : Program = @definition.Text::parse("\\task a { \\nop; } a")
+  let state = make(code, @definition.Text::parse("x = 7"))
+  guard step(state) is Continue(next) else { fail("expected nop") }
+  guard step(next) is Halt(output) else { fail("expected halt") }
+  assert_eq(@definition.Text::print(output), "x = 7\n")
 }

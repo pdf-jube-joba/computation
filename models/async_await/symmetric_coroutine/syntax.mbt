@@ -2,6 +2,10 @@
 priv enum Instruction {
   Assign(String, Aexp)
   Set(String, Aexp)
+  Nop
+  If(Bexp, Int32)
+  Else(Int32)
+  EndIf
   While(Bexp, Int32)
   Back(Int32)
   Jump(String)
@@ -35,7 +39,25 @@ fn read_body(
       ignore(p.eat(';'))
       continue
     }
-    let stmt = if p.eat_keyword("set") {
+    if p.eat_keyword("if") {
+      let cond = bexp(p)
+      p.expect_keyword("then")
+      let start = body.length()
+      body.push(If(cond, 0))
+      read_body(p.group('{'), body)
+      p.expect_keyword("else")
+      let split = body.length()
+      body.push(Else(0))
+      body[start] = If(cond, body.length())
+      read_body(p.group('{'), body)
+      body.push(EndIf)
+      body[split] = Else(body.length())
+      ignore(p.eat(';'))
+      continue
+    }
+    let stmt = if p.eat_keyword("nop") {
+      Nop
+    } else if p.eat_keyword("set") {
       let name = p.ident()
       p.expect_text("<-")
       Set(name, aexp(p))
@@ -91,6 +113,10 @@ fn instruction_text(stmt : Instruction) -> String {
   match stmt {
     Assign(n, a) => n + " = " + atext(a) + ";"
     Set(n, a) => "\\set " + n + " <- " + atext(a) + ";"
+    Nop => "\\nop;"
+    If(b, _) => "\\if " + btext(b) + " \\then {"
+    Else(_) => "} \\else {"
+    EndIf => "}"
     While(b, _) => "\\while " + btext(b) + " {"
     Back(_) => "}"
     Jump(n) => "\\jump " + n + ";"

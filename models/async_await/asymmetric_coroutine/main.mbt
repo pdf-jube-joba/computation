@@ -56,7 +56,9 @@ fn make(code : Program, input : Environment) -> State {
 }
 
 ///|
-fn step(s : State) -> @definition.Transition[State, Environment] raise @utils.Fault {
+fn step(
+  s : State,
+) -> @definition.Transition[State, Environment] raise @utils.Fault {
   let task = s.code.tasks[s.active]
   let frame = s.frames[s.active]
   if frame.pc == task.body.length() {
@@ -73,7 +75,12 @@ fn step(s : State) -> @definition.Transition[State, Environment] raise @utils.Fa
   match task.body[frame.pc] {
     Assign(n, a) => locals = locals.put(n, eval_a(locals, globals, a))
     Set(n, a) => globals = globals.put(n, eval_a(locals, globals, a))
-    While(b, after) => if !eval_b(locals, globals, b) { pc = after }
+    Nop | EndIf => ()
+    Else(after) => pc = after
+    If(b, after) | While(b, after) =>
+      if !eval_b(locals, globals, b) {
+        pc = after
+      }
     Back(start) => pc = start
     Resume(name) => active = task_id(s.code.tasks, name)
     Yield => active = s.code.entry
@@ -94,7 +101,5 @@ pub type Foutput = Environment
 
 ///|
 pub fn model() -> @definition.Model[Code, Ainput, Foutput, State] {
-  @definition.Model(make=(code, input) => make(code, input), step=s => {
-    step(s)
-  })
+  @definition.Model(make=(code, input) => make(code, input), step=s => step(s))
 }

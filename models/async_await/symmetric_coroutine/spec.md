@@ -42,3 +42,17 @@ a に制御が戻って処理が終わったら、出力は a の局所変数の
 
 ただ、これだと b の中でどんな計算をやっても a に結果を持ってくることができない。
 グローバル変数だけ用意しておいて、 `\set {var} <- {expr}` の stmt と `\get {var}` の expr だけ用意しておけばいい。
+
+## Conditional statements and nop
+
+Both branches are required. The condition uses the same expressions as `\while`.
+
+```text
+\if x == 0 \then {
+  \nop;
+} \else {
+  x = x - 1;
+}
+```
+
+`\nop;` advances the program counter by one step and leaves all variables unchanged.

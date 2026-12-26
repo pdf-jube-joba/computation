@@ -23,3 +23,16 @@
 `\main` の中でしか `\resume {\task の名前}` は書けなくて、 `\task` の中でしか `\yield` は書けない。
 それ以外は同じ。 
 
+## Conditional statements and nop
+
+Both branches are required. The condition uses the same expressions as `\while`.
+
+```text
+\if x == 0 \then {
+  \nop;
+} \else {
+  x = x - 1;
+}
+```
+
+`\nop;` advances the program counter by one step and leaves all variables unchanged.
