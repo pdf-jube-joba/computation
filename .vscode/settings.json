@@ -10,7 +10,7 @@
     "\\false": "{\\bot}",
     "\\comp": "{\\circ}",
     "\\txtop": "\\operatorname{#1}",
-    "\\NT": " \\; \\langle \\text{\\textit{#1}} \\rangle \\;",
+    "\\NT": "{\\; \\langle \\text{\\textit{#1}} \\rangle \\;}",
     "\\T": "\\; \\text{\\texttt{\"{#1}\"}} \\;",
     "\\sp": "\\;",
     "\\defeq": "\\mathrel{::=}",
