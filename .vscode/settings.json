@@ -1,0 +1,31 @@
+{
+  "markdown.math.macros": {
+    "\\SET": "{\\text{Set}}",
+    "\\function": "{\\to}",
+    "\\pfun": "{\\rightharpoonup}",
+    "\\Nat": "{\\mathbb{N}}",
+    "\\String": "{\\mathbb{S}}",
+    "\\Bool": "{\\mathbb{B}}",
+    "\\true": "{\\top}",
+    "\\false": "{\\bot}",
+    "\\comp": "{\\circ}",
+    "\\txtop": "\\operatorname{#1}",
+    "\\NT": " \\; \\langle \\text{\\textit{#1}} \\rangle \\;",
+    "\\T": "\\; \\text{\\texttt{\"{#1}\"}} \\;",
+    "\\sp": "\\;",
+    "\\defeq": "\\mathrel{::=}",
+    "\\syntaxmacro": "\\text{#1} \\left( #2 \\right)",
+    "\\syntaxname": "{\\textit{#1}}",
+    "\\typeparam": "{\\text{#1} {<} #2 {>}}",
+    "\\LP": "{(}",
+    "\\RP": "{)}",
+    "\\LCB": "{\\{}",
+    "\\RCB": "{\\}}",
+    "\\LSB": "{[}",
+    "\\RSB": "{]}",
+    "\\LLB": "{\\llbracket}",
+    "\\RRB": "{\\rrbracket}",
+    "\\LANG": "{<}",
+    "\\RANG": "{>}"
+  }
+}

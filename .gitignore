@@ -4,8 +4,6 @@ out
 node_modules
 vendor
 generated
-.repo/cache/
-.repo/generated/
 .codex
 
 /_build/
