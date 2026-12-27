@@ -238,6 +238,11 @@
     "package": "compilers/recursive_function/recursive_function_to_lambda_calculus"
   },
   {
+    "name": "expr_lang_to_goto_lang",
+    "kind": "compiler",
+    "package": "compilers/structured_lang/expr_lang_to_goto_lang"
+  },
+  {
     "name": "expr_to_flow_ir",
     "kind": "compiler",
     "package": "compilers/structured_lang/expr_lang_to_flow_ir"

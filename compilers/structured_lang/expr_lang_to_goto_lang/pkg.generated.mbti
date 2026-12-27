@@ -1,0 +1,19 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "computation/models/compilers/structured_lang/expr_lang_to_goto_lang"
+
+import {
+  "computation/models/definition",
+  "computation/models/models/goto_lang",
+  "computation/models/models/structured_lang/expr_lang",
+}
+
+// Values
+pub fn compiler() -> @definition.Compiler[@expr_lang.Stmt, @expr_lang.Environment, @expr_lang.Environment, @goto_lang.Code, @expr_lang.Environment, @expr_lang.Environment]
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits
